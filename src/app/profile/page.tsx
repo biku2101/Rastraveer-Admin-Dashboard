@@ -1,12 +1,14 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import DashboardLayout from "@/components/DashboardLayout";
 import { User as UserIcon, Mail, Shield, Key, Camera, Phone, MapPin } from "lucide-react";
+import { useAuth } from "@/context/AuthContext";
 
 export default function ProfilePage() {
+  const { adminUser } = useAuth();
   const [form, setForm] = useState({
-    name: "Super Admin",
+    name: "Somesh Sinha",
     email: "admin@rashtraveer.in",
     phone: "+91 9876543210",
     timezone: "Asia/Kolkata",
@@ -14,6 +16,18 @@ export default function ProfilePage() {
     newPassword: "",
     avatarUrl: "",
   });
+
+  useEffect(() => {
+    if (adminUser) {
+      const fullName = [adminUser.firstName, adminUser.lastName].filter(Boolean).join(" ");
+      setForm((prev) => ({
+        ...prev,
+        name: fullName || "Somesh Sinha",
+        email: adminUser.email || prev.email,
+        phone: adminUser.phone || prev.phone,
+      }));
+    }
+  }, [adminUser]);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [saving, setSaving] = useState(false);

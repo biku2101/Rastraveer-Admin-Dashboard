@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "clsx": "^2.1.1",
+    "firebase": "^12.17.1",
     "lucide-react": "^1.11.0",
     "next": "16.2.4",
     "playwright": "^1.59.1",
