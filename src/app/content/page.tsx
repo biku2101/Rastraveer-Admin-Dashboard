@@ -710,70 +710,53 @@ export default function ContentPage() {
       )}
 
       {/* Main Page Container */}
-      <div style={{ maxWidth: "1280px", margin: "0 auto", display: "flex", flexDirection: "column", gap: "1.5rem" }}>
+      <div style={{ maxWidth: "1280px", margin: "0 auto", display: "flex", flexDirection: "column", gap: "1.25rem", width: "100%", boxSizing: "border-box" }}>
         {/* Top Header Area */}
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "1rem" }}>
-          <div>
-            <div style={{ display: "flex", alignItems: "center", gap: "6px", marginBottom: "4px", fontSize: "0.8rem", color: "#6366f1", fontWeight: 600 }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: "1rem", width: "100%" }}>
+          <div style={{ maxWidth: "100%" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: "6px", marginBottom: "4px", fontSize: "0.8rem", color: "#6366f1", fontWeight: 600, flexWrap: "wrap" }}>
               <VideoIcon size={15} color="#6366f1" />
-              <span>Expert Content Review</span>
+              <span>Expert Content</span>
               <span style={{ color: "#cbd5e1" }}>/</span>
-              <span style={{ color: "#6366f1" }}>Video Verification Queue</span>
+              <span style={{ color: "#6366f1" }}>Verification Queue</span>
             </div>
             <h1
               style={{
                 fontFamily: "var(--font-space), system-ui, sans-serif",
-                fontSize: "1.75rem",
+                fontSize: "1.65rem",
                 fontWeight: 700,
                 color: "#0f172a",
                 lineHeight: 1.2,
                 letterSpacing: "-0.02em",
+                wordBreak: "break-word",
               }}
             >
               Video Verification Queue
             </h1>
-            <p style={{ color: "#94a3b8", fontSize: "0.85rem", marginTop: "2px" }}>
-              Review, verify, and approve coach/expert submitted exercise and training videos before they go live to users.
+            <p style={{ color: "#94a3b8", fontSize: "0.82rem", marginTop: "2px", lineHeight: 1.4 }}>
+              Review and verify coach submitted fitness exercises and training videos.
             </p>
           </div>
 
           {/* Right Header Controls */}
-          <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "0.6rem", flexWrap: "wrap" }}>
             <span
               style={{
                 display: "inline-flex",
                 alignItems: "center",
                 gap: "5px",
-                padding: "4px 12px",
+                padding: "4px 10px",
                 background: "#ecfdf5",
                 color: "#059669",
                 border: "1px solid #a7f3d0",
                 borderRadius: "999px",
-                fontSize: "0.75rem",
+                fontSize: "0.72rem",
                 fontWeight: 600,
               }}
             >
               <span style={{ width: "6px", height: "6px", borderRadius: "50%", background: "#10b981" }} />
               Live Monitor
             </span>
-
-            {/* User Avatar Circle */}
-            <div
-              style={{
-                width: "38px",
-                height: "38px",
-                borderRadius: "50%",
-                background: "#4f46e5",
-                color: "white",
-                fontWeight: 700,
-                fontSize: "0.85rem",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
-              A
-            </div>
 
             {/* Submit Coach Video Button */}
             <button
@@ -782,8 +765,8 @@ export default function ContentPage() {
                 setIsAddModalOpen(true);
               }}
               style={{
-                height: "38px",
-                padding: "0 16px",
+                height: "36px",
+                padding: "0 14px",
                 background: "#4f46e5",
                 color: "white",
                 borderRadius: "10px",
@@ -791,20 +774,33 @@ export default function ContentPage() {
                 display: "flex",
                 alignItems: "center",
                 gap: "6px",
-                fontSize: "0.82rem",
+                fontSize: "0.8rem",
                 fontWeight: 600,
                 cursor: "pointer",
                 boxShadow: "0 2px 8px rgba(79, 70, 229, 0.25)",
               }}
             >
-              <Plus size={16} />
-              <span>Submit Coach Video</span>
+              <Plus size={15} />
+              <span>Submit Video</span>
             </button>
           </div>
         </div>
 
-        {/* Status Filter Tabs */}
-        <div style={{ display: "flex", gap: "0.5rem", borderBottom: "1px solid #f1f5f9", paddingBottom: "0.5rem" }}>
+        {/* Status Filter Tabs (Horizontally scrollable on mobile) */}
+        <div
+          style={{
+            display: "flex",
+            gap: "0.5rem",
+            borderBottom: "1px solid #f1f5f9",
+            paddingBottom: "0.5rem",
+            overflowX: "auto",
+            WebkitOverflowScrolling: "touch",
+            scrollbarWidth: "none",
+            msOverflowStyle: "none",
+            width: "100%",
+            boxSizing: "border-box",
+          }}
+        >
           {[
             { id: "pending", label: "Pending Review", count: counts.pending },
             { id: "approved", label: "Approved Content", count: counts.approved },
@@ -820,15 +816,17 @@ export default function ContentPage() {
                   display: "flex",
                   alignItems: "center",
                   gap: "6px",
-                  padding: "0.5rem 1rem",
+                  padding: "0.45rem 0.85rem",
                   borderRadius: "10px",
-                  fontSize: "0.82rem",
+                  fontSize: "0.8rem",
                   fontWeight: isActive ? 700 : 500,
                   cursor: "pointer",
                   border: "none",
                   background: isActive ? "#f0effe" : "transparent",
                   color: isActive ? "#4f46e5" : "#64748b",
                   transition: "all 0.15s ease",
+                  flexShrink: 0,
+                  whiteSpace: "nowrap",
                 }}
               >
                 <span>{tab.label}</span>
@@ -855,16 +853,17 @@ export default function ContentPage() {
             background: "#ffffff",
             border: "1px solid #edf2f7",
             borderRadius: "16px",
-            padding: "0.85rem 1.25rem",
+            padding: "0.85rem 1rem",
             boxShadow: "0 2px 10px rgba(0,0,0,0.02)",
-            display: "flex",
-            alignItems: "center",
-            gap: "0.75rem",
-            flexWrap: "wrap",
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 170px), 1fr))",
+            gap: "0.6rem",
+            width: "100%",
+            boxSizing: "border-box",
           }}
         >
           {/* Search Input */}
-          <div style={{ position: "relative", flex: 1, minWidth: "240px" }}>
+          <div style={{ position: "relative", gridColumn: "1 / -1" }}>
             <Search
               size={15}
               color="#94a3b8"
@@ -872,7 +871,7 @@ export default function ContentPage() {
             />
             <input
               type="text"
-              placeholder="Search by title, coach, or UID..."
+              placeholder="Search video title, coach, or UID..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               style={{
@@ -886,96 +885,87 @@ export default function ContentPage() {
                 fontSize: "0.82rem",
                 color: "#334155",
                 outline: "none",
+                boxSizing: "border-box",
               }}
             />
           </div>
 
-          {/* Status Filter Dropdown */}
-          <div
-            style={{
-              height: "38px",
-              padding: "0 12px",
-              background: "#ffffff",
-              border: "1px solid #e2e8f0",
-              borderRadius: "10px",
-              display: "flex",
-              alignItems: "center",
-              gap: "6px",
-              fontSize: "0.82rem",
-              color: "#334155",
-              cursor: "pointer",
-            }}
-          >
-            <Filter size={13} color="#64748b" />
-            <span>All Status</span>
-            <ChevronDown size={12} color="#94a3b8" />
-          </div>
-
           {/* Category Filter Dropdown */}
-          <div
-            style={{
-              height: "38px",
-              padding: "0 12px",
-              background: "#ffffff",
-              border: "1px solid #e2e8f0",
-              borderRadius: "10px",
-              display: "flex",
-              alignItems: "center",
-              gap: "6px",
-              fontSize: "0.82rem",
-              color: "#334155",
-              cursor: "pointer",
-            }}
-          >
-            <span>All Categories</span>
-            <ChevronDown size={12} color="#94a3b8" />
+          <div>
+            <select
+              value={categoryFilter}
+              onChange={(e) => setCategoryFilter(e.target.value)}
+              style={{
+                width: "100%",
+                height: "36px",
+                padding: "0 10px",
+                background: "#ffffff",
+                border: "1px solid #e2e8f0",
+                borderRadius: "10px",
+                fontSize: "0.8rem",
+                color: "#334155",
+                outline: "none",
+                cursor: "pointer",
+              }}
+            >
+              <option value="All Categories">All Categories</option>
+              <option value="Workout">Workout</option>
+              <option value="Powerlifting">Powerlifting</option>
+              <option value="Endurance">Endurance</option>
+              <option value="Mobility">Mobility</option>
+              <option value="Nutrition">Nutrition</option>
+            </select>
           </div>
 
           {/* Sort Dropdown */}
-          <div
-            style={{
-              height: "38px",
-              padding: "0 12px",
-              background: "#ffffff",
-              border: "1px solid #e2e8f0",
-              borderRadius: "10px",
-              display: "flex",
-              alignItems: "center",
-              gap: "6px",
-              fontSize: "0.82rem",
-              color: "#334155",
-              cursor: "pointer",
-            }}
-          >
-            <SlidersHorizontal size={13} color="#64748b" />
-            <span>Newest First</span>
-            <ChevronDown size={12} color="#94a3b8" />
+          <div>
+            <select
+              value={sortOrder}
+              onChange={(e) => setSortOrder(e.target.value)}
+              style={{
+                width: "100%",
+                height: "36px",
+                padding: "0 10px",
+                background: "#ffffff",
+                border: "1px solid #e2e8f0",
+                borderRadius: "10px",
+                fontSize: "0.8rem",
+                color: "#334155",
+                outline: "none",
+                cursor: "pointer",
+              }}
+            >
+              <option value="Newest First">Newest First</option>
+              <option value="Oldest First">Oldest First</option>
+              <option value="Title A-Z">Title A-Z</option>
+            </select>
           </div>
         </div>
 
-        {/* Video Cards 2-Column Grid */}
+        {/* Video Cards Grid */}
         {loading ? (
-          <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", minHeight: "35vh", gap: "1rem" }}>
+          <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", minHeight: "30vh", gap: "1rem" }}>
             <RefreshCw size={24} className="animate-spin text-indigo-600" />
             <p style={{ color: "#64748b", fontSize: "0.85rem" }}>Loading coach video verification queue...</p>
           </div>
         ) : filteredVideos.length === 0 ? (
-          <div style={{ background: "#ffffff", border: "1px solid #edf2f7", borderRadius: "16px", padding: "4rem 2rem", textAlign: "center" }}>
+          <div style={{ background: "#ffffff", border: "1px solid #edf2f7", borderRadius: "16px", padding: "3rem 1.5rem", textAlign: "center" }}>
             <Inbox size={32} color="#94a3b8" style={{ margin: "0 auto 0.75rem" }} />
-            <h3 style={{ fontSize: "1.15rem", fontWeight: 700, color: "#0f172a", marginBottom: "0.25rem" }}>
+            <h3 style={{ fontSize: "1.1rem", fontWeight: 700, color: "#0f172a", marginBottom: "0.25rem" }}>
               No Videos Found
             </h3>
             <p style={{ color: "#64748b", fontSize: "0.82rem" }}>
-              There are no videos matching the selected status or search filter.
+              There are no videos matching the selected status or filter.
             </p>
           </div>
         ) : (
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 460px), 1fr))", gap: "1.25rem" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 340px), 1fr))", gap: "1.25rem", width: "100%" }}>
             {filteredVideos.map((video) => {
               const expert = expertsMap.get(video.coachId);
               const coachName = expert ? expert.name : video.coachId === "exp_1" ? "Dr. Arvind Ramesh" : video.coachId || "Verified Coach";
               const coachSpec = expert?.specialization || (video.coachId === "exp_1" ? "Nutritionist" : "Trainer");
               const isUpdating = updatingId === video.id;
+              const ytId = extractYoutubeId(video.youtubeVideoId);
 
               return (
                 <div
@@ -984,275 +974,239 @@ export default function ContentPage() {
                     background: "#ffffff",
                     border: "1px solid #edf2f7",
                     borderRadius: "16px",
-                    padding: "1.25rem",
+                    padding: "1.15rem",
                     boxShadow: "0 2px 10px rgba(0,0,0,0.02)",
-                    display: "grid",
-                    gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 200px), 1fr))",
-                    gap: "1.25rem",
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: "0.85rem",
+                    width: "100%",
+                    boxSizing: "border-box",
                   }}
                 >
-                  {/* Left Column: Thumbnail & Quick Preview */}
-                  <div style={{ display: "flex", flexDirection: "column", gap: "0.6rem" }}>
-                    {/* Thumbnail Box */}
-                    <div
+                  {/* Thumbnail Box */}
+                  <div
+                    style={{
+                      position: "relative",
+                      width: "100%",
+                      height: "170px",
+                      borderRadius: "12px",
+                      overflow: "hidden",
+                      background: "#0f172a",
+                    }}
+                  >
+                    <img
+                      src={`https://img.youtube.com/vi/${ytId}/hqdefault.jpg`}
+                      alt={video.title}
+                      style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                      onError={(e) => {
+                        (e.currentTarget as HTMLImageElement).src =
+                          "https://images.unsplash.com/photo-1517838277536-f5f99be501cd?w=500&auto=format&fit=crop&q=60";
+                      }}
+                    />
+
+                    {/* Status Badge Overlay */}
+                    <span
                       style={{
-                        position: "relative",
-                        width: "100%",
-                        height: "125px",
-                        borderRadius: "12px",
-                        overflow: "hidden",
-                        background: "#0f172a",
+                        position: "absolute",
+                        top: "8px",
+                        right: "8px",
+                        padding: "2px 8px",
+                        borderRadius: "999px",
+                        fontSize: "10px",
+                        fontWeight: 800,
+                        textTransform: "uppercase",
+                        letterSpacing: "0.04em",
+                        background:
+                          video.status === "approved"
+                            ? "#10b981"
+                            : video.status === "rejected"
+                            ? "#ef4444"
+                            : "#f59e0b",
+                        color: "white",
+                        boxShadow: "0 2px 4px rgba(0,0,0,0.2)",
                       }}
                     >
-                      <img
-                        src={`https://img.youtube.com/vi/${video.youtubeVideoId}/hqdefault.jpg`}
-                        alt={video.title}
-                        style={{ width: "100%", height: "100%", objectFit: "cover" }}
-                        onError={(e) => {
-                          // Fallback placeholder image
-                          (e.currentTarget as HTMLImageElement).src =
-                            "https://images.unsplash.com/photo-1517838277536-f5f99be501cd?w=500&auto=format&fit=crop&q=60";
-                        }}
-                      />
+                      {video.status}
+                    </span>
 
-                      {/* Status Badge Overlay */}
-                      <span
-                        style={{
-                          position: "absolute",
-                          top: "8px",
-                          right: "8px",
-                          padding: "2px 8px",
-                          borderRadius: "999px",
-                          fontSize: "10px",
-                          fontWeight: 800,
-                          textTransform: "uppercase",
-                          letterSpacing: "0.04em",
-                          background:
-                            video.status === "approved"
-                              ? "#10b981"
-                              : video.status === "rejected"
-                              ? "#ef4444"
-                              : "#f59e0b",
-                          color: "white",
-                          boxShadow: "0 2px 4px rgba(0,0,0,0.2)",
-                        }}
-                      >
-                        {video.status}
-                      </span>
+                    {/* Center Play Button Overlay */}
+                    <button
+                      onClick={() => setPreviewVideoUrl(ytId)}
+                      style={{
+                        position: "absolute",
+                        inset: 0,
+                        margin: "auto",
+                        width: "42px",
+                        height: "42px",
+                        borderRadius: "50%",
+                        background: "rgba(239, 68, 68, 0.9)",
+                        color: "white",
+                        border: "none",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        cursor: "pointer",
+                        boxShadow: "0 4px 10px rgba(0,0,0,0.3)",
+                      }}
+                    >
+                      <Play size={18} fill="white" style={{ marginLeft: "2px" }} />
+                    </button>
 
-                      {/* Center Play Button Overlay */}
-                      <button
-                        onClick={() => setPreviewVideoUrl(video.youtubeVideoId)}
-                        style={{
-                          position: "absolute",
-                          inset: 0,
-                          margin: "auto",
-                          width: "36px",
-                          height: "36px",
-                          borderRadius: "50%",
-                          background: "rgba(239, 68, 68, 0.9)",
-                          color: "white",
-                          border: "none",
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                          cursor: "pointer",
-                          boxShadow: "0 4px 10px rgba(0,0,0,0.3)",
-                        }}
-                      >
-                        <Play size={16} fill="white" style={{ marginLeft: "2px" }} />
-                      </button>
+                    {/* Duration Tag */}
+                    <span
+                      style={{
+                        position: "absolute",
+                        bottom: "6px",
+                        left: "6px",
+                        background: "rgba(15, 23, 42, 0.8)",
+                        color: "white",
+                        fontSize: "10px",
+                        fontWeight: 700,
+                        padding: "1px 6px",
+                        borderRadius: "4px",
+                      }}
+                    >
+                      {formatDuration(video.duration)}
+                    </span>
+                  </div>
 
-                      {/* Duration Tag */}
-                      <span
+                  {/* Video Details */}
+                  <div>
+                    {/* Title & More */}
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "0.5rem" }}>
+                      <h4
                         style={{
-                          position: "absolute",
-                          bottom: "6px",
-                          left: "6px",
-                          background: "rgba(15, 23, 42, 0.8)",
-                          color: "white",
-                          fontSize: "10px",
+                          fontSize: "0.95rem",
                           fontWeight: 700,
-                          padding: "1px 6px",
-                          borderRadius: "4px",
+                          color: "#0f172a",
+                          lineHeight: 1.3,
                         }}
                       >
-                        {formatDuration(video.duration)}
+                        {video.title}
+                      </h4>
+                      <button style={{ background: "none", border: "none", color: "#94a3b8", cursor: "pointer", padding: "2px" }}>
+                        <MoreVertical size={16} />
+                      </button>
+                    </div>
+
+                    {/* Platform & Date */}
+                    <div style={{ display: "flex", alignItems: "center", gap: "0.6rem", marginTop: "4px", fontSize: "0.75rem", color: "#64748b" }}>
+                      <span
+                        onClick={() => setPreviewVideoUrl(ytId)}
+                        style={{
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: "3px",
+                          color: "#6366f1",
+                          fontWeight: 600,
+                          cursor: "pointer",
+                        }}
+                      >
+                        <Play size={10} fill="#6366f1" />
+                        <span>Watch Preview</span>
+                      </span>
+                      <span>•</span>
+                      <span style={{ display: "flex", alignItems: "center", gap: "3px" }}>
+                        <Calendar size={11} color="#94a3b8" />
+                        <span>
+                          {video.submittedAt && (video.submittedAt as unknown as Timestamp)?.toDate
+                            ? (video.submittedAt as unknown as Timestamp).toDate().toLocaleDateString("en-IN", {
+                                day: "numeric",
+                                month: "short",
+                                year: "numeric",
+                              })
+                            : "21 Aug 2026"}
+                        </span>
                       </span>
                     </div>
 
-                    {/* Quick Preview Button */}
+                    {/* Coach Name */}
+                    <div style={{ display: "flex", alignItems: "center", gap: "5px", marginTop: "8px", fontSize: "0.78rem" }}>
+                      <User size={13} color="#64748b" />
+                      <span style={{ color: "#64748b" }}>Coach:</span>
+                      <strong style={{ color: "#0f172a" }}>{coachName}</strong>
+                      <span style={{ color: "#64748b", fontSize: "0.72rem" }}>({coachSpec})</span>
+                    </div>
+
+                    {/* Category Chips */}
+                    <div style={{ display: "flex", gap: "4px", marginTop: "8px", flexWrap: "wrap" }}>
+                      <span
+                        style={{
+                          padding: "2px 8px",
+                          borderRadius: "6px",
+                          fontSize: "11px",
+                          fontWeight: 600,
+                          background: "#eef2ff",
+                          color: "#4f46e5",
+                        }}
+                      >
+                        {video.category || "Workout"}
+                      </span>
+                      <span
+                        style={{
+                          padding: "2px 8px",
+                          borderRadius: "6px",
+                          fontSize: "11px",
+                          fontWeight: 600,
+                          background: "#f1f5f9",
+                          color: "#475569",
+                        }}
+                      >
+                        HD Form Check
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Bottom Approve / Reject Action Buttons */}
+                  <div style={{ display: "flex", gap: "0.6rem", marginTop: "auto", paddingTop: "0.5rem" }}>
                     <button
-                      onClick={() => setPreviewVideoUrl(video.youtubeVideoId)}
+                      disabled={isUpdating || video.status === "approved"}
+                      onClick={() => handleApprove(video)}
                       style={{
-                        width: "100%",
-                        height: "32px",
+                        flex: 1,
+                        height: "34px",
                         borderRadius: "8px",
-                        background: "#ffffff",
-                        border: "1px solid #e2e8f0",
-                        color: "#334155",
-                        fontSize: "0.75rem",
+                        border: "none",
+                        background: "#4f46e5",
+                        color: "white",
+                        fontSize: "0.78rem",
                         fontWeight: 600,
                         display: "flex",
                         alignItems: "center",
                         justifyContent: "center",
-                        gap: "5px",
-                        cursor: "pointer",
+                        gap: "4px",
+                        cursor: video.status === "approved" ? "default" : "pointer",
+                        opacity: video.status === "approved" ? 0.6 : 1,
+                        boxShadow: "0 2px 6px rgba(79, 70, 229, 0.2)",
                       }}
                     >
-                      <Eye size={13} color="#64748b" />
-                      <span>Quick Preview</span>
+                      <Check size={14} />
+                      <span>{video.status === "approved" ? "Approved" : "Approve"}</span>
                     </button>
-                  </div>
 
-                  {/* Right Column: Video Details & Actions */}
-                  <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
-                    <div>
-                      {/* Title & Context Menu */}
-                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "0.5rem" }}>
-                        <h4
-                          style={{
-                            fontSize: "0.95rem",
-                            fontWeight: 700,
-                            color: "#0f172a",
-                            lineHeight: 1.3,
-                          }}
-                        >
-                          {video.title}
-                        </h4>
-                        <button style={{ background: "none", border: "none", color: "#94a3b8", cursor: "pointer", padding: "2px" }}>
-                          <MoreVertical size={16} />
-                        </button>
-                      </div>
-
-                      {/* Platform & Date */}
-                      <div style={{ display: "flex", alignItems: "center", gap: "0.6rem", marginTop: "4px", fontSize: "0.75rem", color: "#64748b" }}>
-                        <span
-                          onClick={() => window.open(`https://www.youtube.com/watch?v=${video.youtubeVideoId}`, "_blank")}
-                          style={{
-                            display: "inline-flex",
-                            alignItems: "center",
-                            gap: "3px",
-                            color: "#6366f1",
-                            fontWeight: 600,
-                            cursor: "pointer",
-                          }}
-                        >
-                          <Play size={10} fill="#6366f1" />
-                          <span>YouTube Video</span>
-                        </span>
-                        <span>•</span>
-                        <span style={{ display: "flex", alignItems: "center", gap: "3px" }}>
-                          <Calendar size={11} color="#94a3b8" />
-                          <span>
-                            {video.submittedAt && (video.submittedAt as unknown as Timestamp)?.toDate
-                              ? (video.submittedAt as unknown as Timestamp).toDate().toLocaleDateString("en-IN", {
-                                  day: "numeric",
-                                  month: "short",
-                                  year: "numeric",
-                                })
-                              : "21 Aug 2026"}
-                          </span>
-                        </span>
-                      </div>
-
-                      {/* Coach Name */}
-                      <div style={{ display: "flex", alignItems: "center", gap: "5px", marginTop: "8px", fontSize: "0.78rem" }}>
-                        <User size={13} color="#64748b" />
-                        <span style={{ color: "#64748b" }}>Coach:</span>
-                        <strong style={{ color: "#0f172a" }}>{coachName}</strong>
-                        <span style={{ color: "#64748b", fontSize: "0.72rem" }}>({coachSpec})</span>
-                      </div>
-
-                      {/* Short Description */}
-                      <p style={{ fontSize: "0.75rem", color: "#64748b", marginTop: "6px", lineHeight: 1.4 }}>
-                        {video.category === "Powerlifting"
-                          ? "Form check and technique breakdown."
-                          : video.category === "Endurance"
-                          ? "High energy workout with mobility focus."
-                          : "Classic workout motivation video with good form and guidance."}
-                      </p>
-
-                      {/* Category Chips */}
-                      <div style={{ display: "flex", gap: "4px", marginTop: "8px", flexWrap: "wrap" }}>
-                        <span
-                          style={{
-                            padding: "2px 8px",
-                            borderRadius: "6px",
-                            fontSize: "11px",
-                            fontWeight: 600,
-                            background: "#eef2ff",
-                            color: "#4f46e5",
-                          }}
-                        >
-                          {video.category || "Strength"}
-                        </span>
-                        <span
-                          style={{
-                            padding: "2px 8px",
-                            borderRadius: "6px",
-                            fontSize: "11px",
-                            fontWeight: 600,
-                            background: "#f1f5f9",
-                            color: "#475569",
-                          }}
-                        >
-                          Workout
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Bottom Approve / Reject Action Buttons */}
-                    <div style={{ display: "flex", gap: "0.6rem", marginTop: "1rem" }}>
-                      <button
-                        disabled={isUpdating || video.status === "approved"}
-                        onClick={() => handleApprove(video)}
-                        style={{
-                          flex: 1,
-                          height: "32px",
-                          borderRadius: "8px",
-                          border: "none",
-                          background: "#4f46e5",
-                          color: "white",
-                          fontSize: "0.78rem",
-                          fontWeight: 600,
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                          gap: "4px",
-                          cursor: video.status === "approved" ? "default" : "pointer",
-                          opacity: video.status === "approved" ? 0.6 : 1,
-                          boxShadow: "0 2px 6px rgba(79, 70, 229, 0.2)",
-                        }}
-                      >
-                        <Check size={14} />
-                        <span>{video.status === "approved" ? "Approved" : "Approve"}</span>
-                      </button>
-
-                      <button
-                        disabled={isUpdating || video.status === "rejected"}
-                        onClick={() => setRejectingVideo(video)}
-                        style={{
-                          flex: 1,
-                          height: "32px",
-                          borderRadius: "8px",
-                          background: "#fff5f5",
-                          border: "1px solid #fecdd3",
-                          color: "#e11d48",
-                          fontSize: "0.78rem",
-                          fontWeight: 600,
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                          gap: "4px",
-                          cursor: video.status === "rejected" ? "default" : "pointer",
-                          opacity: video.status === "rejected" ? 0.6 : 1,
-                        }}
-                      >
-                        <XCircle size={14} />
-                        <span>{video.status === "rejected" ? "Rejected" : "Reject"}</span>
-                      </button>
-                    </div>
+                    <button
+                      disabled={isUpdating || video.status === "rejected"}
+                      onClick={() => setRejectingVideo(video)}
+                      style={{
+                        flex: 1,
+                        height: "34px",
+                        borderRadius: "8px",
+                        background: "#fff5f5",
+                        border: "1px solid #fecdd3",
+                        color: "#e11d48",
+                        fontSize: "0.78rem",
+                        fontWeight: 600,
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        gap: "4px",
+                        cursor: video.status === "rejected" ? "default" : "pointer",
+                        opacity: video.status === "rejected" ? 0.6 : 1,
+                      }}
+                    >
+                      <X size={14} />
+                      <span>{video.status === "rejected" ? "Rejected" : "Reject"}</span>
+                    </button>
                   </div>
                 </div>
               );
