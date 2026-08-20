@@ -339,7 +339,7 @@ export default function DashboardPage() {
         </div>
 
         {/* 4 Metric Cards Row */}
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: "1.25rem" }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 240px), 1fr))", gap: "1.25rem" }}>
           {/* Card 1: Total Users */}
           <div
             style={{
