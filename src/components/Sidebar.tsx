@@ -7,39 +7,45 @@ import {
   Users,
   BookOpen,
   UserCheck,
+  CreditCard,
   LogOut,
   Zap,
-  Shield,
-  User,
+  BarChart3,
+  Settings,
+  ChevronDown,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
-import { cn } from "@/lib/utils";
 
 const navItems = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/users", label: "Users", icon: Users },
   { href: "/content", label: "Content", icon: BookOpen },
+  { href: "/payments", label: "Payments", icon: CreditCard },
   { href: "/experts", label: "Experts", icon: UserCheck },
-  { href: "/profile", label: "Profile", icon: User },
+  { href: "/profile", label: "Settings", icon: Settings },
 ];
 
 export default function Sidebar() {
   const pathname = usePathname();
   const router = useRouter();
-  const { logout } = useAuth();
+  const { user, adminUser, logout } = useAuth();
 
   const handleLogout = async () => {
     await logout();
     router.push("/login");
   };
 
+  const adminName = adminUser
+    ? [adminUser.firstName, adminUser.lastName].filter(Boolean).join(" ") || "Admin"
+    : "Admin";
+
   return (
     <aside
       style={{
         width: "240px",
         height: "100vh",
-        background: "var(--bg-surface)",
-        borderRight: "1px solid var(--border-subtle)",
+        background: "#ffffff",
+        borderRight: "1px solid #eef2f6",
         display: "flex",
         flexDirection: "column",
         position: "fixed",
@@ -47,138 +53,184 @@ export default function Sidebar() {
         left: 0,
         bottom: 0,
         zIndex: 50,
+        boxShadow: "2px 0 12px rgba(0,0,0,0.02)",
       }}
     >
-      {/* Logo */}
+      {/* Brand Header */}
       <div
         style={{
-          padding: "1.5rem 1.25rem",
-          borderBottom: "1px solid var(--border-subtle)",
+          padding: "1.25rem 1.25rem",
           display: "flex",
           alignItems: "center",
           gap: "0.75rem",
+          borderBottom: "1px solid #f1f5f9",
         }}
       >
         <div
           style={{
-            width: "40px",
-            height: "40px",
-            borderRadius: "10px",
-            background: "linear-gradient(135deg, #6366f1, #3b82f6)",
+            width: "38px",
+            height: "38px",
+            borderRadius: "12px",
+            background: "linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%)",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
+            color: "white",
             flexShrink: 0,
-            boxShadow: "0 4px 10px rgba(99,102,241,0.3)",
+            boxShadow: "0 4px 10px rgba(79, 70, 229, 0.25)",
           }}
         >
-          <Zap size={22} color="white" strokeWidth={2.5} />
+          <Zap size={20} color="white" fill="white" />
         </div>
         <div>
-          <p
+          <h2
             style={{
               fontFamily: "var(--font-space), system-ui, sans-serif",
               fontWeight: 700,
-              fontSize: "1rem",
-              color: "var(--text-primary)",
+              fontSize: "0.95rem",
+              color: "#0f172a",
               lineHeight: 1.2,
             }}
           >
             Rashtraveer
-          </p>
-          <p style={{ fontSize: "0.7rem", color: "var(--text-muted)", letterSpacing: "0.05em" }}>
+          </h2>
+          <p
+            style={{
+              fontSize: "0.62rem",
+              fontWeight: 700,
+              color: "#94a3b8",
+              letterSpacing: "0.08em",
+              textTransform: "uppercase",
+              marginTop: "2px",
+            }}
+          >
             ADMIN PORTAL
           </p>
         </div>
       </div>
 
-      {/* Removed Admin Badge */}
-      {/* Navigation */}
-      <nav style={{ flex: 1, padding: "1.25rem 0.75rem" }}>
-        <p
-          style={{
-            fontSize: "0.65rem",
-            color: "var(--text-muted)",
-            textTransform: "uppercase",
-            letterSpacing: "0.1em",
-            padding: "0 0.5rem",
-            marginBottom: "0.5rem",
-            fontWeight: 600,
-          }}
-        >
-          Navigation
-        </p>
-        <ul style={{ listStyle: "none", display: "flex", flexDirection: "column", gap: "2px" }}>
-          {navItems.map(({ href, label, icon: Icon }) => {
-            const isActive = pathname === href || pathname.startsWith(href + "/");
-            return (
-              <li key={href}>
-                <Link
-                  href={href}
-                  className={cn("nav-link", isActive && "nav-link-active")}
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "0.75rem",
-                    padding: "0.65rem 0.75rem",
-                    borderRadius: "10px",
-                    textDecoration: "none",
-                    color: isActive ? "var(--accent-primary)" : "var(--text-secondary)",
-                    fontSize: "0.875rem",
-                    fontWeight: isActive ? 600 : 500,
-                    transition: "all 0.2s ease",
-                    border: "1px solid transparent",
-                    background: isActive
-                      ? "rgba(99,102,241,0.08)"
-                      : "transparent",
-                  }}
-                >
-                  <Icon
-                    size={17}
-                    color={isActive ? "var(--accent-primary)" : "var(--text-muted)"}
-                    strokeWidth={isActive ? 2.5 : 2}
-                  />
-                  {label}
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
+      {/* Navigation Links */}
+      <nav
+        style={{
+          flex: 1,
+          padding: "1rem 0.75rem",
+          display: "flex",
+          flexDirection: "column",
+          gap: "4px",
+          overflowY: "auto",
+        }}
+      >
+        {navItems.map(({ href, label, icon: Icon }) => {
+          const isActive =
+            label === "Dashboard"
+              ? pathname === "/dashboard" || pathname === "/"
+              : label === "Settings" || label === "Reports"
+              ? pathname === "/profile"
+              : pathname.startsWith(href);
+
+          return (
+            <Link
+              key={label}
+              href={href}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "0.75rem",
+                padding: "0.65rem 0.85rem",
+                borderRadius: "12px",
+                textDecoration: "none",
+                fontSize: "0.85rem",
+                fontWeight: isActive ? 600 : 500,
+                color: isActive ? "#6366f1" : "#64748b",
+                background: isActive ? "#f0effe" : "transparent",
+                transition: "all 0.15s ease",
+              }}
+            >
+              <Icon
+                size={18}
+                color={isActive ? "#6366f1" : "#94a3b8"}
+                strokeWidth={isActive ? 2.5 : 2}
+              />
+              <span>{label}</span>
+            </Link>
+          );
+        })}
       </nav>
 
-      {/* Logout */}
-      <div style={{ padding: "0.75rem" }}>
+      {/* Footer Profile & Logout */}
+      <div
+        style={{
+          padding: "1rem 0.75rem",
+          borderTop: "1px solid #f1f5f9",
+          display: "flex",
+          flexDirection: "column",
+          gap: "0.5rem",
+        }}
+      >
+        {/* User Card */}
+        <Link
+          href="/profile"
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            padding: "0.5rem 0.75rem",
+            borderRadius: "12px",
+            background: "#f8fafc",
+            border: "1px solid #eef2f6",
+            textDecoration: "none",
+            cursor: "pointer",
+          }}
+        >
+          <div style={{ display: "flex", alignItems: "center", gap: "0.6rem" }}>
+            <div
+              style={{
+                width: "32px",
+                height: "32px",
+                borderRadius: "50%",
+                background: "linear-gradient(135deg, #4f46e5, #7c3aed)",
+                color: "white",
+                fontWeight: 700,
+                fontSize: "0.75rem",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              {adminName.slice(0, 1).toUpperCase() || "A"}
+            </div>
+            <div>
+              <p style={{ fontSize: "0.78rem", fontWeight: 700, color: "#0f172a", lineHeight: 1.2 }}>
+                {adminName}
+              </p>
+              <p style={{ fontSize: "0.68rem", color: "#94a3b8", fontWeight: 500 }}>
+                Super Admin
+              </p>
+            </div>
+          </div>
+          <ChevronDown size={14} color="#94a3b8" />
+        </Link>
+
+        {/* Logout Button */}
         <button
           onClick={handleLogout}
           style={{
             width: "100%",
             display: "flex",
             alignItems: "center",
-            gap: "0.75rem",
-            padding: "0.65rem 0.75rem",
-            borderRadius: "10px",
+            gap: "0.5rem",
+            padding: "0.45rem 0.75rem",
+            borderRadius: "8px",
             background: "transparent",
-            border: "1px solid var(--border-default)",
-            color: "var(--text-secondary)",
+            border: "none",
+            color: "#64748b",
             cursor: "pointer",
-            fontSize: "0.875rem",
-            transition: "all 0.2s ease",
-          }}
-          onMouseEnter={(e) => {
-            (e.currentTarget as HTMLButtonElement).style.background =
-              "rgba(239,68,68,0.1)";
-            (e.currentTarget as HTMLButtonElement).style.color = "#ef4444";
-            (e.currentTarget as HTMLButtonElement).style.borderColor =
-              "rgba(239,68,68,0.3)";
-          }}
-          onMouseLeave={(e) => {
-            (e.currentTarget as HTMLButtonElement).style.background = "transparent";
-            (e.currentTarget as HTMLButtonElement).style.color = "var(--text-secondary)";
-            (e.currentTarget as HTMLButtonElement).style.borderColor = "var(--border-default)";
+            fontSize: "0.8rem",
+            fontWeight: 500,
           }}
         >
-          <LogOut size={16} />
-          Sign Out
+          <LogOut size={15} color="#94a3b8" />
+          <span>Sign Out</span>
         </button>
       </div>
     </aside>

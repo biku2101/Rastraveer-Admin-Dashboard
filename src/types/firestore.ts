@@ -83,10 +83,7 @@ export interface VideoDocument {
   submittedAt: Timestamp;
   reviewedAt?: Timestamp;
   reviewedBy?: string;
-  createdBy?: string;
-  createdAt?: Timestamp;
 }
-
 
 export interface PaymentDocument {
   id?: string;
@@ -97,7 +94,12 @@ export interface PaymentDocument {
   provider: string;
   transactionRef: string;
   createdAt: Timestamp;
-  createdBy?: string;
+}
+
+export interface MergedPayment extends PaymentDocument {
+  userName?: string;
+  userPhone?: string;
+  isBlocked?: boolean;
 }
 
 export interface ExpertDocument {
@@ -106,11 +108,9 @@ export interface ExpertDocument {
   specialization: string;
   phone?: string;
   email?: string;
-  isVerified?: boolean;
-  assignedUserIds?: string[];
+  isVerified: boolean;
+  assignedUserIds: string[];
   rating?: number;
-  createdBy?: string;
-  createdAt?: Timestamp;
 }
 
 export interface ActivitySettingDocument {

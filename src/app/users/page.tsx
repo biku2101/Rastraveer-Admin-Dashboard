@@ -4,11 +4,27 @@ import { useState, useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import DashboardLayout from "@/components/DashboardLayout";
 import { db } from "@/lib/firebase";
-import { collection, getDocs, doc, updateDoc } from "firebase/firestore";
+import { collection, getDocs, doc, updateDoc, Timestamp } from "firebase/firestore";
 import { MergedUser, UserDocument, UserProfileDocument, AccountStatus } from "@/types/firestore";
-import { getGoalBadgeClass, formatDate } from "@/lib/utils";
-import { Search, Filter, ShieldAlert, ShieldCheck, Users, RefreshCw, AlertCircle, Activity } from "lucide-react";
-
+import { formatDate } from "@/lib/utils";
+import {
+  Search,
+  Filter,
+  Users as UsersIcon,
+  RefreshCw,
+  Activity,
+  ShieldAlert,
+  ShieldCheck,
+  MoreVertical,
+  Calendar,
+  Dumbbell,
+  Scale,
+  Flame,
+  Heart,
+  ChevronDown,
+  AlertCircle,
+  User,
+} from "lucide-react";
 
 type ConfirmModal = { user: MergedUser; newStatus: AccountStatus } | null;
 
@@ -22,6 +38,12 @@ export default function UsersPage() {
   const [statusFilter, setStatusFilter] = useState<string>("All");
   const [confirmModal, setConfirmModal] = useState<ConfirmModal>(null);
   const [updatingUid, setUpdatingUid] = useState<string | null>(null);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  const showToast = (msg: string) => {
+    setToastMessage(msg);
+    setTimeout(() => setToastMessage(null), 3000);
+  };
 
   const fetchUsersData = async () => {
     try {
@@ -34,7 +56,7 @@ export default function UsersPage() {
         getDocs(collection(db, "user_profiles")),
       ]);
 
-      // Map profiles by uid (profile doc id matches uid)
+      // Map profiles by uid
       const profileMap = new Map<string, UserProfileDocument>();
       profilesSnap.forEach((docSnap) => {
         const data = docSnap.data() as UserProfileDocument;
@@ -44,14 +66,13 @@ export default function UsersPage() {
         }
       });
 
-      // Join users with their profile data
+      // Join users with profile data
       const mergedList: MergedUser[] = [];
       usersSnap.forEach((docSnap) => {
         const u = docSnap.data() as UserDocument;
         const uid = docSnap.id || u.uid;
         const role = u.role || "user";
 
-        // Exclude admin accounts from end-user management list
         if (role === "admin") return;
 
         const profile = profileMap.get(uid);
@@ -103,7 +124,7 @@ export default function UsersPage() {
     fetchUsersData();
   }, []);
 
-  // Compute unique goals for filter dropdown
+  // Unique Goals computation
   const uniqueGoals = useMemo(() => {
     const goalsSet = new Set<string>();
     users.forEach((u) => {
@@ -149,133 +170,354 @@ export default function UsersPage() {
     setConfirmModal(null);
     setUpdatingUid(targetUser.uid);
 
-    // 1. Optimistic UI update
+    // Optimistic update
     setUsers((prev) =>
       prev.map((u) => (u.uid === targetUser.uid ? { ...u, accountStatus: nextStatus } : u))
     );
 
-    // 2. Perform Firestore update
     try {
       const userDocRef = doc(db, "users", targetUser.uid);
       await updateDoc(userDocRef, {
         accountStatus: nextStatus,
       });
-    } catch (err: unknown) {
-      console.error(`Failed to update accountStatus for ${targetUser.uid}:`, err);
-      // Revert optimistic update on failure
+      showToast(`User status updated to ${nextStatus.toUpperCase()}`);
+    } catch (err) {
+      console.error("Failed to update status:", err);
+      // Revert optimistic update
       setUsers((prev) =>
         prev.map((u) => (u.uid === targetUser.uid ? { ...u, accountStatus: prevStatus } : u))
       );
-      alert("Failed to update status in Firestore. The change has been reverted.");
+      showToast("Error updating status in database");
     } finally {
       setUpdatingUid(null);
     }
   };
 
-  const getInitials = (name: string) => {
-    if (!name) return "U";
-    const parts = name.trim().split(" ");
+  const getInitials = (name: string): string => {
+    if (!name || !name.trim()) return "U";
+    const parts = name.trim().split(/\s+/);
     if (parts.length >= 2) {
-      return (parts[0][0] + parts[1][0]).toUpperCase();
+      return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
     }
-    return name.slice(0, 2).toUpperCase();
+    return parts[0].slice(0, 2).toUpperCase();
+  };
+
+  const getAvatarColor = (name: string): string => {
+    const colors = ["#4f46e5", "#2563eb", "#059669", "#ea580c", "#d946ef", "#0891b2"];
+    let hash = 0;
+    for (let i = 0; i < name.length; i++) {
+      hash = name.charCodeAt(i) + ((hash << 5) - hash);
+    }
+    return colors[Math.abs(hash) % colors.length];
+  };
+
+  const getGoalPill = (goal: string) => {
+    const g = goal.toLowerCase();
+    if (g.includes("stamina") || g.includes("endurance")) {
+      return {
+        bg: "#f3e8ff",
+        color: "#9333ea",
+        border: "#e9d5ff",
+        icon: <Dumbbell size={12} color="#9333ea" />,
+      };
+    }
+    if (g.includes("weight") || g.includes("fat")) {
+      return {
+        bg: "#eff6ff",
+        color: "#2563eb",
+        border: "#dbeafe",
+        icon: <Scale size={12} color="#2563eb" />,
+      };
+    }
+    if (g.includes("muscle") || g.includes("strength")) {
+      return {
+        bg: "#fff7ed",
+        color: "#ea580c",
+        border: "#ffedd5",
+        icon: <Flame size={12} color="#ea580c" />,
+      };
+    }
+    if (g.includes("mental") || g.includes("wellness")) {
+      return {
+        bg: "#ecfdf5",
+        color: "#059669",
+        border: "#a7f3d0",
+        icon: <Heart size={12} color="#059669" />,
+      };
+    }
+    return {
+      bg: "#fff7ed",
+      color: "#ea580c",
+      border: "#ffedd5",
+      icon: <Activity size={12} color="#ea580c" />,
+    };
   };
 
   return (
     <DashboardLayout>
-      {/* Header */}
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "2rem" }}>
-        <div>
-          <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", marginBottom: "0.25rem" }}>
-            <Users size={18} color="var(--accent-primary)" />
-            <p style={{ fontSize: "0.8rem", color: "var(--accent-primary)", fontWeight: 500 }}>Management</p>
-          </div>
-          <h1
-            style={{
-              fontFamily: "var(--font-space), system-ui, sans-serif",
-              fontSize: "1.75rem",
-              fontWeight: 700,
-              color: "var(--text-primary)",
-            }}
-          >
-            User Management
-          </h1>
-          <p style={{ color: "var(--text-muted)", fontSize: "0.875rem", marginTop: "0.25rem" }}>
-            {loading ? "Loading users..." : `${users.length} registered users · ${filtered.length} shown`}
-          </p>
-        </div>
-        <button
-          onClick={fetchUsersData}
-          disabled={loading}
-          className="btn-ghost"
-          style={{ display: "flex", alignItems: "center", gap: "0.5rem", fontSize: "0.85rem" }}
-          title="Refresh User Data"
-        >
-          <RefreshCw size={15} className={loading ? "animate-spin" : ""} />
-          Refresh
-        </button>
-      </div>
-
-      {/* Error Alert */}
-      {error && (
+      {/* Toast */}
+      {toastMessage && (
         <div
           style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "0.75rem",
-            background: "rgba(239, 68, 68, 0.1)",
-            border: "1px solid rgba(239, 68, 68, 0.3)",
+            position: "fixed",
+            bottom: "2rem",
+            right: "2rem",
+            zIndex: 100,
+            background: "#0f172a",
+            color: "white",
+            padding: "0.75rem 1.25rem",
             borderRadius: "12px",
-            padding: "1rem",
-            marginBottom: "1.5rem",
-            color: "#f87171",
-            fontSize: "0.875rem",
+            fontSize: "0.85rem",
+            fontWeight: 600,
+            boxShadow: "0 10px 25px rgba(0,0,0,0.2)",
           }}
         >
-          <AlertCircle size={20} color="#f87171" className="shrink-0" />
-          <span>{error}</span>
+          {toastMessage}
         </div>
       )}
 
-      {/* Filters Bar */}
-      <div
-        className="glow-card"
-        style={{
-          padding: "1.25rem",
-          marginBottom: "1.5rem",
-          display: "flex",
-          gap: "1rem",
-          alignItems: "center",
-          flexWrap: "wrap",
-        }}
-      >
-        <div style={{ position: "relative", flex: 1, minWidth: "220px" }}>
-          <Search
-            size={15}
-            color="var(--text-muted)"
-            style={{
-              position: "absolute",
-              left: "0.875rem",
-              top: "50%",
-              transform: "translateY(-50%)",
-            }}
-          />
-          <input
-            id="user-search"
-            className="input-field"
-            style={{ paddingLeft: "2.5rem" }}
-            placeholder="Search by name, phone or UID..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
+      {/* Confirmation Modal */}
+      {confirmModal && (
+        <div className="modal-overlay">
+          <div className="modal-box" style={{ maxWidth: "440px" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", marginBottom: "1rem" }}>
+              <div
+                style={{
+                  width: "40px",
+                  height: "40px",
+                  borderRadius: "12px",
+                  background: confirmModal.newStatus === "blocked" ? "#fef2f2" : "#ecfdf5",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  color: confirmModal.newStatus === "blocked" ? "#ef4444" : "#10b981",
+                }}
+              >
+                {confirmModal.newStatus === "blocked" ? <ShieldAlert size={22} /> : <ShieldCheck size={22} />}
+              </div>
+              <div>
+                <h3 style={{ fontSize: "1.15rem", fontWeight: 700, color: "#0f172a" }}>
+                  {confirmModal.newStatus === "blocked" ? "Block User Account?" : "Unblock User Account?"}
+                </h3>
+                <p style={{ fontSize: "0.8rem", color: "#64748b" }}>
+                  Action applies to: {confirmModal.user.displayName}
+                </p>
+              </div>
+            </div>
+            <p style={{ fontSize: "0.85rem", color: "#475569", lineHeight: 1.5, marginBottom: "1.5rem" }}>
+              {confirmModal.newStatus === "blocked"
+                ? "Blocking will flag this user account across the admin portal and restrict app permissions."
+                : "Unblocking will reactivate this user account and restore full fitness challenge access."}
+            </p>
+            <div style={{ display: "flex", gap: "0.75rem", justifyContent: "flex-end" }}>
+              <button onClick={() => setConfirmModal(null)} className="btn-ghost">
+                Cancel
+              </button>
+              <button
+                onClick={confirmToggle}
+                className="btn-primary"
+                style={{
+                  background: confirmModal.newStatus === "blocked" ? "#ef4444" : "#10b981",
+                }}
+              >
+                {confirmModal.newStatus === "blocked" ? "Confirm Block" : "Confirm Unblock"}
+              </button>
+            </div>
+          </div>
         </div>
-        <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap" }}>
-          <Filter size={14} color="var(--text-muted)" />
+      )}
+
+      {/* Main Container */}
+      <div style={{ maxWidth: "1280px", margin: "0 auto", display: "flex", flexDirection: "column", gap: "1.5rem" }}>
+        {/* Header Area */}
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "1rem" }}>
+          <div>
+            <div style={{ display: "flex", alignItems: "center", gap: "6px", marginBottom: "4px" }}>
+              <User size={15} color="#6366f1" />
+              <span style={{ fontSize: "0.8rem", color: "#6366f1", fontWeight: 600 }}>Management</span>
+            </div>
+            <h1
+              style={{
+                fontFamily: "var(--font-space), system-ui, sans-serif",
+                fontSize: "1.75rem",
+                fontWeight: 700,
+                color: "#0f172a",
+                lineHeight: 1.2,
+                letterSpacing: "-0.02em",
+              }}
+            >
+              User Management
+            </h1>
+            <p style={{ color: "#94a3b8", fontSize: "0.85rem", marginTop: "2px" }}>
+              {users.length} registered users • {filtered.length} shown
+            </p>
+          </div>
+
+          {/* Right Header: Illustration + Refresh Button */}
+          <div style={{ display: "flex", alignItems: "center", gap: "1.25rem" }}>
+            {/* Subtle Illustration Graphic */}
+            <div
+              style={{
+                position: "relative",
+                width: "95px",
+                height: "60px",
+                display: "none", // Visible on md screens
+              }}
+              className="hidden sm:block"
+            >
+              <div
+                style={{
+                  position: "absolute",
+                  inset: 0,
+                  borderRadius: "18px",
+                  background: "radial-gradient(circle at center, rgba(99, 102, 241, 0.15) 0%, rgba(168, 85, 247, 0.05) 70%, transparent 100%)",
+                  filter: "blur(4px)",
+                }}
+              />
+              <div
+                style={{
+                  position: "absolute",
+                  top: "6px",
+                  left: "6px",
+                  width: "60px",
+                  height: "38px",
+                  background: "#ffffff",
+                  borderRadius: "8px",
+                  boxShadow: "0 4px 12px rgba(99, 102, 241, 0.12)",
+                  border: "1px solid #eef2f6",
+                  padding: "5px",
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: "3px",
+                }}
+              >
+                <div style={{ display: "flex", alignItems: "center", gap: "4px" }}>
+                  <div style={{ width: "10px", height: "10px", borderRadius: "50%", background: "#6366f1" }} />
+                  <div style={{ width: "24px", height: "4px", borderRadius: "2px", background: "#e2e8f0" }} />
+                </div>
+                <div style={{ width: "38px", height: "3px", borderRadius: "2px", background: "#f1f5f9" }} />
+              </div>
+              <div
+                style={{
+                  position: "absolute",
+                  bottom: "4px",
+                  right: "12px",
+                  width: "20px",
+                  height: "20px",
+                  borderRadius: "50%",
+                  background: "#6366f1",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  boxShadow: "0 2px 6px rgba(99, 102, 241, 0.4)",
+                  color: "white",
+                  fontSize: "11px",
+                  fontWeight: "bold",
+                }}
+              >
+                ✓
+              </div>
+            </div>
+
+            {/* Refresh Button */}
+            <button
+              onClick={fetchUsersData}
+              style={{
+                height: "38px",
+                padding: "0 14px",
+                background: "#ffffff",
+                border: "1px solid #e2e8f0",
+                borderRadius: "10px",
+                display: "flex",
+                alignItems: "center",
+                gap: "6px",
+                fontSize: "0.82rem",
+                fontWeight: 600,
+                color: "#334155",
+                cursor: "pointer",
+                boxShadow: "0 1px 3px rgba(0,0,0,0.02)",
+              }}
+            >
+              <RefreshCw size={14} className={loading ? "animate-spin text-indigo-600" : "text-slate-500"} />
+              <span>Refresh</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Filter & Search Bar Card */}
+        <div
+          style={{
+            background: "#ffffff",
+            border: "1px solid #edf2f7",
+            borderRadius: "16px",
+            padding: "1rem 1.25rem",
+            boxShadow: "0 2px 10px rgba(0,0,0,0.02)",
+            display: "flex",
+            alignItems: "center",
+            gap: "0.75rem",
+            flexWrap: "wrap",
+          }}
+        >
+          {/* Search Box */}
+          <div style={{ position: "relative", flex: 1, minWidth: "240px" }}>
+            <Search
+              size={15}
+              color="#94a3b8"
+              style={{ position: "absolute", left: "14px", top: "50%", transform: "translateY(-50%)" }}
+            />
+            <input
+              type="text"
+              placeholder="Search by name, phone or UID..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              style={{
+                width: "100%",
+                height: "40px",
+                paddingLeft: "38px",
+                paddingRight: "14px",
+                background: "#ffffff",
+                border: "1px solid #e2e8f0",
+                borderRadius: "10px",
+                fontSize: "0.82rem",
+                color: "#334155",
+                outline: "none",
+              }}
+            />
+          </div>
+
+          {/* Filter Square Button */}
+          <div
+            style={{
+              width: "40px",
+              height: "40px",
+              background: "#ffffff",
+              border: "1px solid #e2e8f0",
+              borderRadius: "10px",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              cursor: "pointer",
+            }}
+          >
+            <Filter size={15} color="#64748b" />
+          </div>
+
+          {/* Goal Select */}
           <select
-            id="goal-filter"
-            className="select-field"
             value={goalFilter}
             onChange={(e) => setGoalFilter(e.target.value)}
+            style={{
+              height: "40px",
+              padding: "0 14px",
+              background: "#ffffff",
+              border: "1px solid #e2e8f0",
+              borderRadius: "10px",
+              fontSize: "0.82rem",
+              fontWeight: 500,
+              color: "#334155",
+              outline: "none",
+              cursor: "pointer",
+            }}
           >
             {uniqueGoals.map((g) => (
               <option key={g} value={g}>
@@ -283,297 +525,327 @@ export default function UsersPage() {
               </option>
             ))}
           </select>
+
+          {/* Status Select */}
           <select
-            id="status-filter"
-            className="select-field"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
+            style={{
+              height: "40px",
+              padding: "0 14px",
+              background: "#ffffff",
+              border: "1px solid #e2e8f0",
+              borderRadius: "10px",
+              fontSize: "0.82rem",
+              fontWeight: 500,
+              color: "#334155",
+              outline: "none",
+              cursor: "pointer",
+            }}
           >
             <option value="All">All Statuses</option>
             <option value="Active">Active</option>
             <option value="Blocked">Blocked</option>
           </select>
         </div>
-      </div>
 
-      {/* Users Table */}
-      <div className="glow-card" style={{ padding: "0" }}>
-        <div style={{ overflowX: "auto" }}>
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th>User</th>
-                <th>Phone</th>
-                <th>Selected Goal</th>
-                <th>BMI</th>
-                <th>Status</th>
-                <th>Joined</th>
-                <th>Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              {loading ? (
-                <tr>
-                  <td colSpan={7} style={{ textAlign: "center", color: "var(--text-muted)", padding: "4rem" }}>
-                    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "0.75rem" }}>
-                      <div
+        {/* Users Table Card */}
+        <div
+          style={{
+            background: "#ffffff",
+            border: "1px solid #edf2f7",
+            borderRadius: "16px",
+            overflow: "hidden",
+            boxShadow: "0 2px 10px rgba(0,0,0,0.02)",
+          }}
+        >
+          <div style={{ overflowX: "auto" }}>
+            <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left" }}>
+              <thead>
+                <tr
+                  style={{
+                    borderBottom: "1px solid #f1f5f9",
+                    fontSize: "0.7rem",
+                    fontWeight: 700,
+                    color: "#94a3b8",
+                    textTransform: "uppercase",
+                    letterSpacing: "0.05em",
+                  }}
+                >
+                  <th style={{ padding: "1rem 1.25rem" }}>USER ↕</th>
+                  <th style={{ padding: "1rem 1.25rem" }}>PHONE ↕</th>
+                  <th style={{ padding: "1rem 1.25rem" }}>SELECTED GOAL ↕</th>
+                  <th style={{ padding: "1rem 1.25rem" }}>BMI</th>
+                  <th style={{ padding: "1rem 1.25rem" }}>STATUS ↕</th>
+                  <th style={{ padding: "1rem 1.25rem" }}>JOINED ↕</th>
+                  <th style={{ padding: "1rem 1.25rem", textAlign: "right" }}>ACTION</th>
+                </tr>
+              </thead>
+              <tbody style={{ fontSize: "0.85rem" }}>
+                {loading ? (
+                  <tr>
+                    <td colSpan={7} style={{ textAlign: "center", padding: "4rem", color: "#94a3b8" }}>
+                      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "0.75rem" }}>
+                        <RefreshCw size={24} className="animate-spin text-indigo-600" />
+                        <p style={{ fontSize: "0.85rem", color: "#64748b" }}>Loading users from Firestore...</p>
+                      </div>
+                    </td>
+                  </tr>
+                ) : filtered.length === 0 ? (
+                  <tr>
+                    <td colSpan={7} style={{ textAlign: "center", padding: "3.5rem", color: "#94a3b8" }}>
+                      {users.length === 0 ? "No users found in database." : "No users match your filter criteria."}
+                    </td>
+                  </tr>
+                ) : (
+                  filtered.map((u) => {
+                    const isBlocked = u.accountStatus === "blocked";
+                    const isUpdating = updatingUid === u.uid;
+                    const goalPill = getGoalPill(u.selectedGoal || "");
+                    const avatarBg = getAvatarColor(u.displayName);
+
+                    return (
+                      <tr
+                        key={u.uid}
+                        onClick={() => router.push(`/users/${u.uid}`)}
                         style={{
-                          width: "32px",
-                          height: "32px",
-                          border: "3px solid rgba(99, 102, 241, 0.2)",
-                          borderTopColor: "var(--accent-primary)",
-                          borderRadius: "50%",
-                          animation: "spin 0.8s linear infinite",
+                          borderBottom: "1px solid #f8fafc",
+                          cursor: "pointer",
+                          transition: "background 0.15s ease",
                         }}
-                      />
-                      <p style={{ fontSize: "0.85rem" }}>Fetching real user records from Firestore...</p>
-                    </div>
-                  </td>
-                </tr>
-              ) : filtered.length === 0 ? (
-                <tr>
-                  <td colSpan={7} style={{ textAlign: "center", color: "var(--text-muted)", padding: "3.5rem" }}>
-                    {users.length === 0 ? "No users found in database." : "No users match your filters."}
-                  </td>
-                </tr>
-              ) : (
-                filtered.map((user) => {
-                  const isBlocked = user.accountStatus === "blocked";
-                  const isUpdating = updatingUid === user.uid;
+                        onMouseEnter={(e) => (e.currentTarget.style.background = "#f8fafc")}
+                        onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
+                      >
+                        {/* User Identity */}
+                        <td style={{ padding: "1rem 1.25rem" }}>
+                          <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
+                            <div
+                              style={{
+                                width: "38px",
+                                height: "38px",
+                                borderRadius: "50%",
+                                background: avatarBg,
+                                color: "white",
+                                fontWeight: 700,
+                                fontSize: "0.8rem",
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "center",
+                                flexShrink: 0,
+                              }}
+                            >
+                              {getInitials(u.displayName)}
+                            </div>
+                            <div>
+                              <div style={{ display: "flex", alignItems: "center", gap: "0.4rem", flexWrap: "wrap" }}>
+                                <p style={{ fontWeight: 700, color: "#0f172a", lineHeight: 1.2 }}>
+                                  {u.displayName}
+                                </p>
+                                {isBlocked && (
+                                  <span
+                                    style={{
+                                      background: "#fef2f2",
+                                      color: "#ef4444",
+                                      border: "1px solid #fecaca",
+                                      fontSize: "10px",
+                                      fontWeight: 800,
+                                      padding: "1px 7px",
+                                      borderRadius: "999px",
+                                      textTransform: "uppercase",
+                                      letterSpacing: "0.04em",
+                                    }}
+                                  >
+                                    BLOCKED
+                                  </span>
+                                )}
+                              </div>
+                              <p style={{ fontSize: "0.72rem", color: "#94a3b8", marginTop: "2px" }}>
+                                UID: {u.uid.slice(0, 10)}...
+                              </p>
+                            </div>
+                          </div>
+                        </td>
 
-                  return (
-                    <tr
-                      key={user.uid}
-                      className="clickable"
-                      onClick={() => router.push(`/users/${user.uid}`)}
-                    >
-                      <td>
-                        <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
-                          <div
-                            className="avatar shrink-0"
-                            style={{
-                              background: "linear-gradient(135deg, #6366f1, #3b82f6)",
-                              color: "white",
-                              fontWeight: 700,
-                              fontSize: "0.8rem",
-                            }}
-                          >
-                            {getInitials(user.displayName)}
-                          </div>
-                          <div>
-                            <p style={{ fontWeight: 600, color: "var(--text-primary)", lineHeight: 1.3 }}>
-                              {user.displayName}
-                            </p>
-                            <p style={{ fontSize: "0.72rem", color: "var(--text-muted)" }}>
-                              UID: {user.uid.slice(0, 10)}...
-                            </p>
-                          </div>
-                        </div>
-                      </td>
-                      <td style={{ color: "var(--text-secondary)", fontWeight: 500 }}>{user.phone}</td>
-                      <td>
-                        <span
-                          className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-medium ${getGoalBadgeClass(
-                            user.selectedGoal
-                          )}`}
-                        >
-                          {user.selectedGoal || "General"}
-                        </span>
-                      </td>
-                      <td>
-                        {user.bmi ? (
+                        {/* Phone */}
+                        <td style={{ padding: "1rem 1.25rem", color: "#334155", fontWeight: 500 }}>
+                          {u.phone}
+                        </td>
+
+                        {/* Selected Goal */}
+                        <td style={{ padding: "1rem 1.25rem" }}>
                           <span
                             style={{
-                              color:
-                                user.bmi > 27
-                                  ? "#f87171"
-                                  : user.bmi < 18.5
-                                  ? "#facc15"
-                                  : "#4ade80",
+                              display: "inline-flex",
+                              alignItems: "center",
+                              gap: "6px",
+                              padding: "4px 12px",
+                              borderRadius: "10px",
+                              fontSize: "0.75rem",
                               fontWeight: 600,
+                              background: goalPill.bg,
+                              color: goalPill.color,
+                              border: `1px solid ${goalPill.border}`,
                             }}
                           >
-                            {user.bmi.toFixed(1)}
+                            {goalPill.icon}
+                            <span>{u.selectedGoal || "General Fitness"}</span>
                           </span>
-                        ) : (
-                          <span style={{ color: "var(--text-muted)", fontSize: "0.8rem" }}>—</span>
-                        )}
-                      </td>
-                      <td>
-                        <span className={isBlocked ? "chip-blocked" : "chip-active"}>
-                          {isBlocked ? "Blocked" : "Active"}
-                        </span>
-                      </td>
-                      <td style={{ color: "var(--text-secondary)", fontSize: "0.82rem" }}>
-                        {user.createdAt ? formatDate(user.createdAt) : "—"}
-                      </td>
-                      <td onClick={(e) => e.stopPropagation()}>
-                        <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
-                          <button
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              router.push(`/users/${user.uid}`);
-                            }}
-                            className="btn-ghost"
-                            style={{
-                              display: "flex",
-                              alignItems: "center",
-                              gap: "0.35rem",
-                              padding: "0.35rem 0.75rem",
-                              borderRadius: "8px",
-                              fontSize: "0.75rem",
-                              fontWeight: 600,
-                              background: "rgba(99, 102, 241, 0.08)",
-                              color: "var(--accent-primary)",
-                              border: "1px solid rgba(99, 102, 241, 0.2)",
-                              cursor: "pointer",
-                            }}
-                          >
-                            <Activity size={13} color="var(--accent-primary)" />
-                            View Activity
-                          </button>
-                          <button
-                            id={`toggle-${user.uid}`}
-                            disabled={isUpdating}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleToggle(user);
-                            }}
-                            style={{
-                              display: "flex",
-                              alignItems: "center",
-                              gap: "0.4rem",
-                              padding: "0.35rem 0.85rem",
-                              borderRadius: "8px",
-                              fontSize: "0.75rem",
-                              fontWeight: 600,
-                              border: "1px solid",
-                              cursor: isUpdating ? "not-allowed" : "pointer",
-                              background: "transparent",
-                              opacity: isUpdating ? 0.6 : 1,
-                              ...(isBlocked
-                                ? {
-                                    color: "#4ade80",
-                                    borderColor: "rgba(34,197,94,0.3)",
-                                  }
-                                : {
-                                    color: "#f87171",
-                                    borderColor: "rgba(239,68,68,0.3)",
-                                  }),
-                              transition: "all 0.2s",
-                            }}
-                          >
-                            {isUpdating ? (
-                              "Updating..."
-                            ) : isBlocked ? (
-                              <>
-                                <ShieldCheck size={13} /> Unblock
-                              </>
-                            ) : (
-                              <>
-                                <ShieldAlert size={13} /> Block
-                              </>
-                            )}
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })
-              )}
-            </tbody>
-          </table>
-        </div>
-      </div>
+                        </td>
 
-      {/* Block / Unblock Confirmation Modal */}
-      {confirmModal && (
-        <div className="modal-overlay">
-          <div className="modal-box">
-            <div
-              style={{
-                width: "52px",
-                height: "52px",
-                borderRadius: "14px",
-                background:
-                  confirmModal.newStatus === "blocked"
-                    ? "rgba(239,68,68,0.15)"
-                    : "rgba(34,197,94,0.15)",
-                border: `1px solid ${
-                  confirmModal.newStatus === "blocked"
-                    ? "rgba(239,68,68,0.3)"
-                    : "rgba(34,197,94,0.3)"
-                }`,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                marginBottom: "1rem",
-              }}
-            >
-              {confirmModal.newStatus === "blocked" ? (
-                <ShieldAlert size={24} color="#f87171" />
-              ) : (
-                <ShieldCheck size={24} color="#4ade80" />
-              )}
-            </div>
-            <h3
-              style={{
-                fontFamily: "var(--font-space), system-ui, sans-serif",
-                fontSize: "1.2rem",
-                fontWeight: 700,
-                color: "var(--text-primary)",
-                marginBottom: "0.5rem",
-              }}
-            >
-              {confirmModal.newStatus === "blocked" ? "Block" : "Unblock"} User?
-            </h3>
-            <p style={{ color: "var(--text-muted)", fontSize: "0.875rem", marginBottom: "1.5rem" }}>
-              Are you sure you want to {confirmModal.newStatus === "blocked" ? "block" : "unblock"}{" "}
-              <strong style={{ color: "var(--text-primary)" }}>{confirmModal.user.displayName}</strong> ({confirmModal.user.phone})?
-              This will update their access permissions.
-            </p>
-            <div style={{ display: "flex", gap: "0.75rem" }}>
-              <button
-                className="btn-ghost"
-                style={{ flex: 1, justifyContent: "center" }}
-                onClick={() => setConfirmModal(null)}
-              >
-                Cancel
-              </button>
-              <button
-                id="confirm-toggle"
-                onClick={confirmToggle}
-                style={{
-                  flex: 1,
-                  padding: "0.6rem",
-                  borderRadius: "10px",
-                  border: "none",
-                  cursor: "pointer",
-                  fontWeight: 600,
-                  fontSize: "0.875rem",
-                  background:
-                    confirmModal.newStatus === "blocked"
-                      ? "linear-gradient(135deg, #ef4444, #dc2626)"
-                      : "linear-gradient(135deg, #22c55e, #16a34a)",
-                  color: "white",
-                  boxShadow:
-                    confirmModal.newStatus === "blocked"
-                      ? "0 4px 15px rgba(239,68,68,0.3)"
-                      : "0 4px 15px rgba(34,197,94,0.3)",
-                }}
-              >
-                Confirm {confirmModal.newStatus === "blocked" ? "Block" : "Unblock"}
-              </button>
-            </div>
+                        {/* BMI */}
+                        <td style={{ padding: "1rem 1.25rem" }}>
+                          {u.bmi ? (
+                            <span style={{ color: "#10b981", fontWeight: 700 }}>
+                              {u.bmi.toFixed(1)}
+                            </span>
+                          ) : (
+                            <span style={{ color: "#94a3b8" }}>—</span>
+                          )}
+                        </td>
+
+                        {/* Status */}
+                        <td style={{ padding: "1rem 1.25rem" }}>
+                          {isBlocked ? (
+                            <span
+                              style={{
+                                display: "inline-flex",
+                                alignItems: "center",
+                                gap: "5px",
+                                padding: "3px 12px",
+                                borderRadius: "999px",
+                                fontSize: "0.75rem",
+                                fontWeight: 600,
+                                background: "#fef2f2",
+                                color: "#dc2626",
+                                border: "1px solid #fecaca",
+                              }}
+                            >
+                              <span style={{ width: "6px", height: "6px", borderRadius: "50%", background: "#ef4444" }} />
+                              Blocked
+                            </span>
+                          ) : (
+                            <span
+                              style={{
+                                display: "inline-flex",
+                                alignItems: "center",
+                                gap: "5px",
+                                padding: "3px 12px",
+                                borderRadius: "999px",
+                                fontSize: "0.75rem",
+                                fontWeight: 600,
+                                background: "#ecfdf5",
+                                color: "#059669",
+                                border: "1px solid #a7f3d0",
+                              }}
+                            >
+                              <span style={{ width: "6px", height: "6px", borderRadius: "50%", background: "#10b981" }} />
+                              Active
+                            </span>
+                          )}
+                        </td>
+
+                        {/* Joined Date */}
+                        <td style={{ padding: "1rem 1.25rem", color: "#64748b", fontWeight: 500, fontSize: "0.82rem" }}>
+                          {u.createdAt ? (
+                            <span style={{ display: "flex", alignItems: "center", gap: "5px" }}>
+                              <Calendar size={13} color="#94a3b8" />
+                              <span>{formatDate(u.createdAt)}</span>
+                            </span>
+                          ) : (
+                            "—"
+                          )}
+                        </td>
+
+                        {/* Actions */}
+                        <td style={{ padding: "1rem 1.25rem", textAlign: "right" }} onClick={(e) => e.stopPropagation()}>
+                          <div style={{ display: "flex", alignItems: "center", justifyContent: "flex-end", gap: "6px" }}>
+                            <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
+                              {/* View Activity Button */}
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  router.push(`/users/${u.uid}`);
+                                }}
+                                style={{
+                                  display: "inline-flex",
+                                  alignItems: "center",
+                                  justifyContent: "center",
+                                  gap: "4px",
+                                  padding: "5px 12px",
+                                  borderRadius: "8px",
+                                  fontSize: "0.75rem",
+                                  fontWeight: 600,
+                                  background: "#f0effe",
+                                  color: "#6366f1",
+                                  border: "1px solid #e0e7ff",
+                                  cursor: "pointer",
+                                  transition: "all 0.15s ease",
+                                }}
+                              >
+                                <Activity size={12} color="#6366f1" />
+                                <span>View Activity</span>
+                              </button>
+
+                              {/* Block / Unblock Button */}
+                              <button
+                                disabled={isUpdating}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleToggle(u);
+                                }}
+                                style={{
+                                  display: "inline-flex",
+                                  alignItems: "center",
+                                  justifyContent: "center",
+                                  gap: "4px",
+                                  padding: "4px 12px",
+                                  borderRadius: "8px",
+                                  fontSize: "0.75rem",
+                                  fontWeight: 600,
+                                  background: isBlocked ? "#ecfdf5" : "#fff5f5",
+                                  color: isBlocked ? "#059669" : "#e11d48",
+                                  border: isBlocked ? "1px solid #a7f3d0" : "1px solid #fecdd3",
+                                  cursor: "pointer",
+                                  opacity: isUpdating ? 0.6 : 1,
+                                  transition: "all 0.15s ease",
+                                }}
+                              >
+                                {isBlocked ? <ShieldCheck size={12} /> : <ShieldAlert size={12} />}
+                                <span>{isBlocked ? "Unblock" : "Block"}</span>
+                              </button>
+                            </div>
+
+                            {/* Three dots button */}
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                router.push(`/users/${u.uid}`);
+                              }}
+                              style={{
+                                background: "#ffffff",
+                                border: "1px solid #e2e8f0",
+                                borderRadius: "8px",
+                                padding: "6px",
+                                color: "#94a3b8",
+                                cursor: "pointer",
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "center",
+                              }}
+                            >
+                              <MoreVertical size={15} />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })
+                )}
+              </tbody>
+            </table>
           </div>
         </div>
-      )}
-
-      <style>{`
-        @keyframes spin {
-          to { transform: rotate(360deg); }
-        }
-      `}</style>
+      </div>
     </DashboardLayout>
   );
 }
