@@ -1007,7 +1007,8 @@ export default function ExpertsPage() {
             boxShadow: "0 2px 10px rgba(0,0,0,0.02)",
           }}
         >
-          <div style={{ overflowX: "auto" }}>
+          {/* Desktop Table View (Hidden on mobile) */}
+          <div className="hidden md:block" style={{ overflowX: "auto", WebkitOverflowScrolling: "touch" }}>
             <table style={{ width: "100%", minWidth: "900px", borderCollapse: "collapse", textAlign: "left" }}>
               <thead>
                 <tr
@@ -1049,7 +1050,6 @@ export default function ExpertsPage() {
                     const avatarBg = getAvatarColor(expert.name);
                     const specPill = getSpecPill(expert.specialization);
                     const isVerifying = verifyingExpertId === expert.id;
-                    const isAssigning = assigningExpertId === expert.id;
 
                     return (
                       <tr
@@ -1296,6 +1296,171 @@ export default function ExpertsPage() {
                 )}
               </tbody>
             </table>
+          </div>
+
+          {/* Mobile Card List View (Visible only on mobile screens < 768px) */}
+          <div className="block md:hidden" style={{ padding: "0.75rem" }}>
+            {loading ? (
+              <div style={{ textAlign: "center", padding: "3rem", color: "#94a3b8" }}>
+                <RefreshCw size={24} className="animate-spin text-indigo-600" style={{ margin: "0 auto 0.5rem" }} />
+                <p style={{ fontSize: "0.85rem", color: "#64748b" }}>Loading experts & coaches...</p>
+              </div>
+            ) : filteredExperts.length === 0 ? (
+              <div style={{ textAlign: "center", padding: "3rem", color: "#94a3b8" }}>
+                No experts match criteria.
+              </div>
+            ) : (
+              <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
+                {filteredExperts.map((expert) => {
+                  const avatarBg = getAvatarColor(expert.name);
+                  const specPill = getSpecPill(expert.specialization);
+                  const isVerifying = verifyingExpertId === expert.id;
+
+                  return (
+                    <div
+                      key={expert.id}
+                      style={{
+                        background: "#f8fafc",
+                        border: "1px solid #eef2f6",
+                        borderRadius: "14px",
+                        padding: "1rem",
+                        display: "flex",
+                        flexDirection: "column",
+                        gap: "0.75rem",
+                      }}
+                    >
+                      {/* Top Row: Avatar + Name + Rating */}
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                        <div style={{ display: "flex", alignItems: "center", gap: "0.6rem" }}>
+                          <div
+                            style={{
+                              width: "38px",
+                              height: "38px",
+                              borderRadius: "50%",
+                              background: avatarBg,
+                              color: "white",
+                              fontWeight: 700,
+                              fontSize: "0.8rem",
+                              display: "flex",
+                              alignItems: "center",
+                              justifyContent: "center",
+                              flexShrink: 0,
+                            }}
+                          >
+                            {getInitials(expert.name)}
+                          </div>
+                          <div>
+                            <div style={{ display: "flex", alignItems: "center", gap: "4px" }}>
+                              <p style={{ fontWeight: 700, color: "#0f172a", fontSize: "0.9rem" }}>
+                                {expert.name}
+                              </p>
+                              {expert.isVerified && (
+                                <ShieldCheck size={14} color="#10b981" />
+                              )}
+                            </div>
+                            <p style={{ fontSize: "0.72rem", color: "#64748b" }}>📞 {expert.phone || "—"}</p>
+                          </div>
+                        </div>
+
+                        <div style={{ display: "flex", alignItems: "center", gap: "3px" }}>
+                          <Star size={13} color="#f59e0b" fill="#f59e0b" />
+                          <span style={{ fontWeight: 700, color: "#0f172a", fontSize: "0.85rem" }}>
+                            {expert.rating ? expert.rating.toFixed(1) : "4.9"}
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* Middle Row: Specialization & Verification status */}
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderTop: "1px solid #eef2f6", paddingTop: "0.6rem" }}>
+                        <span
+                          style={{
+                            display: "inline-flex",
+                            alignItems: "center",
+                            gap: "4px",
+                            padding: "3px 10px",
+                            borderRadius: "999px",
+                            fontSize: "0.72rem",
+                            fontWeight: 600,
+                            background: specPill.bg,
+                            color: specPill.color,
+                            border: `1px solid ${specPill.border}`,
+                          }}
+                        >
+                          <span>{specPill.emoji}</span>
+                          <span>{expert.specialization || "General Trainer"}</span>
+                        </span>
+
+                        <span
+                          style={{
+                            display: "inline-flex",
+                            alignItems: "center",
+                            gap: "3px",
+                            padding: "2px 8px",
+                            borderRadius: "999px",
+                            fontSize: "10px",
+                            fontWeight: 700,
+                            background: expert.isVerified ? "#ecfdf5" : "#fffbeb",
+                            color: expert.isVerified ? "#059669" : "#d97706",
+                            border: expert.isVerified ? "1px solid #a7f3d0" : "1px solid #fde68a",
+                          }}
+                        >
+                          {expert.isVerified ? "VERIFIED" : "PENDING"}
+                        </span>
+                      </div>
+
+                      {/* Bottom Action Row: Assigned clients + Buttons */}
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderTop: "1px solid #eef2f6", paddingTop: "0.6rem" }}>
+                        <span style={{ fontSize: "0.75rem", color: "#4f46e5", fontWeight: 700 }}>
+                          {expert.assignedUserIds?.length || 0} Clients
+                        </span>
+
+                        <div style={{ display: "flex", gap: "0.4rem" }}>
+                          <button
+                            disabled={isVerifying}
+                            onClick={() => handleToggleVerify(expert)}
+                            style={{
+                              padding: "4px 10px",
+                              borderRadius: "8px",
+                              fontSize: "0.72rem",
+                              fontWeight: 600,
+                              background: expert.isVerified ? "#fff5f5" : "#ecfdf5",
+                              color: expert.isVerified ? "#e11d48" : "#059669",
+                              border: expert.isVerified ? "1px solid #fecdd3" : "1px solid #a7f3d0",
+                              cursor: "pointer",
+                            }}
+                          >
+                            {expert.isVerified ? "Revoke" : "Verify"}
+                          </button>
+
+                          <button
+                            onClick={() => {
+                              setModalUserSearch("");
+                              setActiveAssignExpert(expert);
+                            }}
+                            style={{
+                              padding: "4px 10px",
+                              borderRadius: "8px",
+                              fontSize: "0.72rem",
+                              fontWeight: 600,
+                              background: "#4f46e5",
+                              color: "white",
+                              border: "none",
+                              cursor: "pointer",
+                              display: "flex",
+                              alignItems: "center",
+                              gap: "3px",
+                            }}
+                          >
+                            <UserPlus size={11} />
+                            <span>Assign</span>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
         </div>
 

@@ -584,8 +584,9 @@ export default function PaymentsPage() {
             boxShadow: "0 2px 10px rgba(0,0,0,0.02)",
           }}
         >
-          <div style={{ overflowX: "auto", WebkitOverflowScrolling: "touch" }}>
-            <table style={{ width: "100%", minWidth: "760px", borderCollapse: "collapse", textAlign: "left" }}>
+          {/* Desktop Table View (Hidden on mobile) */}
+          <div className="hidden md:block" style={{ overflowX: "auto", WebkitOverflowScrolling: "touch" }}>
+            <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left" }}>
               <thead>
                 <tr
                   style={{
@@ -872,6 +873,169 @@ export default function PaymentsPage() {
                 )}
               </tbody>
             </table>
+          </div>
+
+          {/* Mobile Card List View (Visible only on mobile screens < 768px) */}
+          <div className="block md:hidden" style={{ padding: "0.75rem" }}>
+            {loading ? (
+              <div style={{ textAlign: "center", padding: "3rem", color: "#94a3b8" }}>
+                <RefreshCw size={24} className="animate-spin text-indigo-600" style={{ margin: "0 auto 0.5rem" }} />
+                <p style={{ fontSize: "0.85rem", color: "#64748b" }}>Loading transactions...</p>
+              </div>
+            ) : filteredPayments.length === 0 ? (
+              <div style={{ textAlign: "center", padding: "3rem", color: "#94a3b8" }}>
+                No transactions match criteria.
+              </div>
+            ) : (
+              <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
+                {filteredPayments.map((p) => {
+                  const dateObj = formatPaymentDate(p.createdAt);
+
+                  return (
+                    <div
+                      key={p.id}
+                      style={{
+                        background: "#f8fafc",
+                        border: "1px solid #eef2f6",
+                        borderRadius: "14px",
+                        padding: "1rem",
+                        display: "flex",
+                        flexDirection: "column",
+                        gap: "0.75rem",
+                      }}
+                    >
+                      {/* Card Header: User details + Amount */}
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+                        <div
+                          onClick={() => router.push(`/users/${p.userId}`)}
+                          style={{ display: "flex", alignItems: "center", gap: "0.6rem", cursor: "pointer" }}
+                        >
+                          <div
+                            style={{
+                              width: "36px",
+                              height: "36px",
+                              borderRadius: "50%",
+                              background: "#818cf8",
+                              color: "white",
+                              fontWeight: 700,
+                              fontSize: "0.75rem",
+                              display: "flex",
+                              alignItems: "center",
+                              justifyContent: "center",
+                              flexShrink: 0,
+                            }}
+                          >
+                            {p.userName ? p.userName.slice(0, 2).toUpperCase() : "AA"}
+                          </div>
+                          <div>
+                            <div style={{ display: "flex", alignItems: "center", gap: "4px" }}>
+                              <p style={{ fontWeight: 700, color: "#0f172a", fontSize: "0.88rem" }}>
+                                {p.userName}
+                              </p>
+                              {p.isBlocked && (
+                                <span style={{ background: "#fef2f2", color: "#ef4444", border: "1px solid #fecaca", fontSize: "9px", fontWeight: 800, padding: "1px 5px", borderRadius: "999px" }}>
+                                  BLOCKED
+                                </span>
+                              )}
+                            </div>
+                            <p style={{ fontSize: "0.72rem", color: "#94a3b8" }}>📞 {p.userPhone}</p>
+                          </div>
+                        </div>
+
+                        <div style={{ textAlign: "right" }}>
+                          <p style={{ fontSize: "1.05rem", fontWeight: 800, color: "#10b981", lineHeight: 1.1 }}>
+                            ₹{Number(p.amount).toLocaleString()}
+                          </p>
+                          <span style={{ fontSize: "0.68rem", color: "#94a3b8", fontWeight: 600 }}>
+                            {p.currency || "INR"}
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* Card Middle: Gateway & Ref ID + Date */}
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderTop: "1px solid #eef2f6", paddingTop: "0.6rem", fontSize: "0.75rem" }}>
+                        <div>
+                          <span style={{ fontStyle: "italic", fontWeight: 700, color: "#0f172a", fontSize: "0.78rem" }}>
+                            ▲ Razorpay
+                          </span>
+                          <button
+                            onClick={() => handleCopy(p.transactionRef)}
+                            style={{
+                              background: "none",
+                              border: "none",
+                              cursor: "pointer",
+                              display: "flex",
+                              alignItems: "center",
+                              gap: "3px",
+                              fontSize: "0.72rem",
+                              color: copiedRef === p.transactionRef ? "#10b981" : "#64748b",
+                              fontFamily: "monospace",
+                              padding: 0,
+                              marginTop: "2px",
+                            }}
+                          >
+                            <span>{p.transactionRef}</span>
+                            <Copy size={10} />
+                          </button>
+                        </div>
+
+                        <div style={{ textAlign: "right", color: "#64748b", fontSize: "0.72rem" }}>
+                          <p>{dateObj.date}</p>
+                          <p style={{ color: "#94a3b8" }}>{dateObj.time}</p>
+                        </div>
+                      </div>
+
+                      {/* Card Footer: Status + Details Button */}
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderTop: "1px solid #eef2f6", paddingTop: "0.6rem" }}>
+                        <div>
+                          {p.status === "success" ? (
+                            <span style={{ display: "inline-flex", alignItems: "center", gap: "3px", padding: "2px 10px", borderRadius: "999px", fontSize: "0.72rem", fontWeight: 700, background: "#ecfdf5", color: "#059669", border: "1px solid #a7f3d0" }}>
+                              <Check size={11} />
+                              <span>Success</span>
+                            </span>
+                          ) : p.status === "pending" ? (
+                            <span style={{ display: "inline-flex", alignItems: "center", gap: "3px", padding: "2px 10px", borderRadius: "999px", fontSize: "0.72rem", fontWeight: 700, background: "#fffbeb", color: "#d97706", border: "1px solid #fde68a" }}>
+                              <Clock size={11} />
+                              <span>Pending</span>
+                            </span>
+                          ) : p.status === "failed" ? (
+                            <span style={{ display: "inline-flex", alignItems: "center", gap: "3px", padding: "2px 10px", borderRadius: "999px", fontSize: "0.72rem", fontWeight: 700, background: "#fef2f2", color: "#dc2626", border: "1px solid #fecaca" }}>
+                              <X size={11} />
+                              <span>Failed</span>
+                            </span>
+                          ) : (
+                            <span style={{ display: "inline-flex", alignItems: "center", gap: "3px", padding: "2px 10px", borderRadius: "999px", fontSize: "0.72rem", fontWeight: 700, background: "#eff6ff", color: "#2563eb", border: "1px solid #dbeafe" }}>
+                              <RotateCcw size={11} />
+                              <span>Refunded</span>
+                            </span>
+                          )}
+                        </div>
+
+                        <button
+                          onClick={() => setSelectedPayment(p)}
+                          style={{
+                            padding: "5px 12px",
+                            borderRadius: "8px",
+                            fontSize: "0.75rem",
+                            fontWeight: 600,
+                            background: "#4f46e5",
+                            color: "white",
+                            border: "none",
+                            cursor: "pointer",
+                            display: "flex",
+                            alignItems: "center",
+                            gap: "4px",
+                          }}
+                        >
+                          <Eye size={12} />
+                          <span>View Details</span>
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
           {/* Table Footer */}

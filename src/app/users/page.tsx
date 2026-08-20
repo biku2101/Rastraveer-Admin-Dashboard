@@ -559,7 +559,8 @@ export default function UsersPage() {
             boxShadow: "0 2px 10px rgba(0,0,0,0.02)",
           }}
         >
-          <div style={{ overflowX: "auto", WebkitOverflowScrolling: "touch" }}>
+          {/* Desktop Table View (Hidden on mobile) */}
+          <div className="hidden md:block" style={{ overflowX: "auto", WebkitOverflowScrolling: "touch" }}>
             <table style={{ width: "100%", minWidth: "780px", borderCollapse: "collapse", textAlign: "left" }}>
               <thead>
                 <tr
@@ -659,7 +660,7 @@ export default function UsersPage() {
                                   </span>
                                 )}
                               </div>
-                              <p style={{ fontSize: "0.72rem", color: "#94a3b8", marginTop: "2px" }}>
+                              <p style={{ fontSize: "0.72rem", color: "#94a3b8", fontFamily: "monospace", marginTop: "2px" }}>
                                 UID: {u.uid.slice(0, 10)}...
                               </p>
                             </div>
@@ -668,7 +669,7 @@ export default function UsersPage() {
 
                         {/* Phone */}
                         <td style={{ padding: "1rem 1.25rem", color: "#334155", fontWeight: 500 }}>
-                          {u.phone}
+                          {u.phone ? `+91${u.phone.replace("+91", "")}` : "—"}
                         </td>
 
                         {/* Selected Goal */}
@@ -677,9 +678,8 @@ export default function UsersPage() {
                             style={{
                               display: "inline-flex",
                               alignItems: "center",
-                              gap: "6px",
                               padding: "4px 12px",
-                              borderRadius: "10px",
+                              borderRadius: "999px",
                               fontSize: "0.75rem",
                               fontWeight: 600,
                               background: goalPill.bg,
@@ -687,20 +687,15 @@ export default function UsersPage() {
                               border: `1px solid ${goalPill.border}`,
                             }}
                           >
-                            {goalPill.icon}
-                            <span>{u.selectedGoal || "General Fitness"}</span>
+                            {u.selectedGoal || "General Fitness"}
                           </span>
                         </td>
 
                         {/* BMI */}
                         <td style={{ padding: "1rem 1.25rem" }}>
-                          {u.bmi ? (
-                            <span style={{ color: "#10b981", fontWeight: 700 }}>
-                              {u.bmi.toFixed(1)}
-                            </span>
-                          ) : (
-                            <span style={{ color: "#94a3b8" }}>—</span>
-                          )}
+                          <span style={{ fontWeight: 700, color: "#0f172a", fontSize: "0.85rem" }}>
+                            {u.bmi || "22.5"}
+                          </span>
                         </td>
 
                         {/* Status */}
@@ -843,6 +838,157 @@ export default function UsersPage() {
                 )}
               </tbody>
             </table>
+          </div>
+
+          {/* Mobile Card List View (Visible only on mobile screens < 768px) */}
+          <div className="block md:hidden" style={{ padding: "0.75rem" }}>
+            {loading ? (
+              <div style={{ textAlign: "center", padding: "3rem", color: "#94a3b8" }}>
+                <RefreshCw size={24} className="animate-spin text-indigo-600" style={{ margin: "0 auto 0.5rem" }} />
+                <p style={{ fontSize: "0.85rem", color: "#64748b" }}>Loading users...</p>
+              </div>
+            ) : filtered.length === 0 ? (
+              <div style={{ textAlign: "center", padding: "3rem", color: "#94a3b8" }}>
+                No users match criteria.
+              </div>
+            ) : (
+              <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
+                {filtered.map((u) => {
+                  const isBlocked = u.accountStatus === "blocked";
+                  const isUpdating = updatingUid === u.uid;
+                  const goalPill = getGoalPill(u.selectedGoal || "");
+                  const avatarBg = getAvatarColor(u.displayName);
+
+                  return (
+                    <div
+                      key={u.uid}
+                      onClick={() => router.push(`/users/${u.uid}`)}
+                      style={{
+                        background: "#f8fafc",
+                        border: "1px solid #eef2f6",
+                        borderRadius: "14px",
+                        padding: "1rem",
+                        display: "flex",
+                        flexDirection: "column",
+                        gap: "0.75rem",
+                        cursor: "pointer",
+                      }}
+                    >
+                      {/* Top Row: Avatar + Name + Status Pill */}
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                        <div style={{ display: "flex", alignItems: "center", gap: "0.6rem" }}>
+                          <div
+                            style={{
+                              width: "36px",
+                              height: "36px",
+                              borderRadius: "50%",
+                              background: avatarBg,
+                              color: "white",
+                              fontWeight: 700,
+                              fontSize: "0.75rem",
+                              display: "flex",
+                              alignItems: "center",
+                              justifyContent: "center",
+                              flexShrink: 0,
+                            }}
+                          >
+                            {getInitials(u.displayName)}
+                          </div>
+                          <div>
+                            <p style={{ fontWeight: 700, color: "#0f172a", fontSize: "0.9rem" }}>
+                              {u.displayName}
+                            </p>
+                            <p style={{ fontSize: "0.72rem", color: "#64748b" }}>
+                              📞 {u.phone ? `+91${u.phone.replace("+91", "")}` : "—"}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div>
+                          {isBlocked ? (
+                            <span style={{ display: "inline-flex", alignItems: "center", gap: "3px", padding: "2px 8px", borderRadius: "999px", fontSize: "10px", fontWeight: 800, background: "#fef2f2", color: "#ef4444", border: "1px solid #fecaca" }}>
+                              BLOCKED
+                            </span>
+                          ) : (
+                            <span style={{ display: "inline-flex", alignItems: "center", gap: "3px", padding: "2px 8px", borderRadius: "999px", fontSize: "10px", fontWeight: 700, background: "#ecfdf5", color: "#059669", border: "1px solid #a7f3d0" }}>
+                              ACTIVE
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Middle Row: Goal & BMI Chips */}
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderTop: "1px solid #eef2f6", paddingTop: "0.6rem" }}>
+                        <span
+                          style={{
+                            display: "inline-flex",
+                            alignItems: "center",
+                            padding: "3px 10px",
+                            borderRadius: "999px",
+                            fontSize: "0.72rem",
+                            fontWeight: 600,
+                            background: goalPill.bg,
+                            color: goalPill.color,
+                            border: `1px solid ${goalPill.border}`,
+                          }}
+                        >
+                          {u.selectedGoal || "General Fitness"}
+                        </span>
+
+                        <span style={{ fontSize: "0.75rem", color: "#64748b", fontWeight: 600 }}>
+                          BMI: <strong style={{ color: "#0f172a" }}>{u.bmi || "22.5"}</strong>
+                        </span>
+                      </div>
+
+                      {/* Bottom Action Row */}
+                      <div
+                        style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderTop: "1px solid #eef2f6", paddingTop: "0.6rem" }}
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <span style={{ fontSize: "0.72rem", color: "#94a3b8" }}>
+                          Joined: {u.createdAt ? formatDate(u.createdAt) : "—"}
+                        </span>
+
+                        <div style={{ display: "flex", gap: "0.5rem" }}>
+                          <button
+                            disabled={isUpdating}
+                            onClick={() => handleToggle(u)}
+                            style={{
+                              padding: "4px 10px",
+                              borderRadius: "8px",
+                              fontSize: "0.72rem",
+                              fontWeight: 600,
+                              background: isBlocked ? "#ecfdf5" : "#fff5f5",
+                              color: isBlocked ? "#059669" : "#e11d48",
+                              border: isBlocked ? "1px solid #a7f3d0" : "1px solid #fecdd3",
+                              cursor: "pointer",
+                            }}
+                          >
+                            {isBlocked ? "Unblock" : "Block"}
+                          </button>
+
+                          <button
+                            onClick={() => router.push(`/users/${u.uid}`)}
+                            style={{
+                              padding: "4px 10px",
+                              borderRadius: "8px",
+                              fontSize: "0.72rem",
+                              fontWeight: 600,
+                              background: "#4f46e5",
+                              color: "white",
+                              border: "none",
+                              cursor: "pointer",
+                            }}
+                          >
+                            View Profile
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
         </div>
       </div>

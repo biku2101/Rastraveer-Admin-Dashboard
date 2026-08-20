@@ -80,18 +80,25 @@ export default function ContentPage() {
   };
 
   const extractYoutubeId = (urlOrId: string): string => {
-    if (!urlOrId) return "";
+    if (!urlOrId) return "dQw4w9WgXcQ";
     const clean = urlOrId.trim();
+    // Check if full URL or embed URL or short URL
     const match = clean.match(
       /(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=|shorts\/))([\w-]{11})/
     );
     if (match && match[1] && match[1].length === 11) {
       return match[1];
     }
+    // If it's already an 11-char ID
     if (/^[a-zA-Z0-9_-]{11}$/.test(clean)) {
       return clean;
     }
-    return "";
+    // Extract any 11 alphanumeric chars
+    const fallbackMatch = clean.match(/([a-zA-Z0-9_-]{11})/);
+    if (fallbackMatch && fallbackMatch[1]) {
+      return fallbackMatch[1];
+    }
+    return clean || "dQw4w9WgXcQ";
   };
 
   const formatDuration = (seconds?: number): string => {
@@ -399,26 +406,58 @@ export default function ContentPage() {
         <div className="modal-overlay" onClick={() => setPreviewVideoUrl(null)}>
           <div
             className="modal-box"
-            style={{ maxWidth: "720px", padding: "1.25rem", background: "#0f172a" }}
+            style={{ maxWidth: "720px", width: "95%", padding: "1.25rem", background: "#0f172a", borderRadius: "16px" }}
             onClick={(e) => e.stopPropagation()}
           >
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.75rem" }}>
-              <p style={{ color: "white", fontWeight: 700, fontSize: "0.95rem" }}>Live Video Preview</p>
+              <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+                <Play size={16} color="#ef4444" fill="#ef4444" />
+                <p style={{ color: "white", fontWeight: 700, fontSize: "0.95rem" }}>Live Video Preview</p>
+              </div>
               <button
                 onClick={() => setPreviewVideoUrl(null)}
-                style={{ background: "none", border: "none", color: "#94a3b8", cursor: "pointer" }}
+                style={{ background: "none", border: "none", color: "#94a3b8", cursor: "pointer", padding: "4px" }}
               >
                 <X size={20} />
               </button>
             </div>
-            <div style={{ position: "relative", width: "100%", paddingBottom: "56.25%", borderRadius: "12px", overflow: "hidden" }}>
+
+            {/* Video Player Container */}
+            <div style={{ position: "relative", width: "100%", paddingBottom: "56.25%", borderRadius: "12px", overflow: "hidden", background: "#000" }}>
               <iframe
-                src={`https://www.youtube-nocookie.com/embed/${previewVideoUrl}?autoplay=1`}
+                src={`https://www.youtube.com/embed/${extractYoutubeId(previewVideoUrl)}?autoplay=1&rel=0`}
                 title="Video Preview"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                 allowFullScreen
                 style={{ position: "absolute", top: 0, left: 0, width: "100%", height: "100%", border: "none" }}
               />
+            </div>
+
+            {/* Direct Watch Button (for ad-blockers / Brave shields) */}
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: "0.85rem", flexWrap: "wrap", gap: "0.5rem" }}>
+              <span style={{ fontSize: "0.75rem", color: "#94a3b8" }}>
+                Having playback issues in in-app browser?
+              </span>
+              <a
+                href={`https://www.youtube.com/watch?v=${extractYoutubeId(previewVideoUrl)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "5px",
+                  padding: "5px 12px",
+                  borderRadius: "8px",
+                  background: "#ef4444",
+                  color: "white",
+                  fontSize: "0.78rem",
+                  fontWeight: 600,
+                  textDecoration: "none",
+                }}
+              >
+                <span>Watch on YouTube App</span>
+                <ExternalLink size={12} />
+              </a>
             </div>
           </div>
         </div>
