@@ -402,157 +402,6 @@ export default function PaymentsPage() {
           </div>
         </div>
 
-        {/* 4 Metric Cards Row */}
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: "1.25rem" }}>
-          {/* Card 1: Processed Revenue */}
-          <div
-            style={{
-              background: "#ffffff",
-              border: "1px solid #edf2f7",
-              borderRadius: "16px",
-              padding: "1.25rem",
-              boxShadow: "0 2px 10px rgba(0,0,0,0.02)",
-            }}
-          >
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-              <div
-                style={{
-                  width: "38px",
-                  height: "38px",
-                  borderRadius: "50%",
-                  background: "#ecfdf5",
-                  color: "#10b981",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                <TrendingUp size={18} />
-              </div>
-              <div style={{ textAlign: "right" }}>
-                <p style={{ fontSize: "0.75rem", fontWeight: 600, color: "#64748b" }}>Processed Revenue</p>
-                <p style={{ fontSize: "1.75rem", fontWeight: 800, color: "#10b981", lineHeight: 1.1, marginTop: "2px" }}>
-                  ₹{metrics.totalRevenue.toLocaleString()}
-                </p>
-              </div>
-            </div>
-            <p style={{ fontSize: "0.75rem", color: "#94a3b8", marginTop: "0.85rem" }}>
-              From {metrics.successCount} successful payment{metrics.successCount === 1 ? "" : "s"}
-            </p>
-          </div>
-
-          {/* Card 2: Successful Payments */}
-          <div
-            style={{
-              background: "#ffffff",
-              border: "1px solid #edf2f7",
-              borderRadius: "16px",
-              padding: "1.25rem",
-              boxShadow: "0 2px 10px rgba(0,0,0,0.02)",
-            }}
-          >
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-              <div
-                style={{
-                  width: "38px",
-                  height: "38px",
-                  borderRadius: "50%",
-                  background: "#eff6ff",
-                  color: "#4f46e5",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                <ShieldCheck size={18} />
-              </div>
-              <div style={{ textAlign: "right" }}>
-                <p style={{ fontSize: "0.75rem", fontWeight: 600, color: "#64748b" }}>Successful Payments</p>
-                <p style={{ fontSize: "1.75rem", fontWeight: 800, color: "#0f172a", lineHeight: 1.1, marginTop: "2px" }}>
-                  {metrics.successCount}
-                </p>
-              </div>
-            </div>
-            <p style={{ fontSize: "0.75rem", color: "#94a3b8", marginTop: "0.85rem" }}>
-              Verified on gateway
-            </p>
-          </div>
-
-          {/* Card 3: Pending Processing */}
-          <div
-            style={{
-              background: "#ffffff",
-              border: "1px solid #edf2f7",
-              borderRadius: "16px",
-              padding: "1.25rem",
-              boxShadow: "0 2px 10px rgba(0,0,0,0.02)",
-            }}
-          >
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-              <div
-                style={{
-                  width: "38px",
-                  height: "38px",
-                  borderRadius: "50%",
-                  background: "#fffbeb",
-                  color: "#f59e0b",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                <Clock size={18} />
-              </div>
-              <div style={{ textAlign: "right" }}>
-                <p style={{ fontSize: "0.75rem", fontWeight: 600, color: "#64748b" }}>Pending Processing</p>
-                <p style={{ fontSize: "1.75rem", fontWeight: 800, color: "#f59e0b", lineHeight: 1.1, marginTop: "2px" }}>
-                  {metrics.pendingCount}
-                </p>
-              </div>
-            </div>
-            <p style={{ fontSize: "0.75rem", color: "#94a3b8", marginTop: "0.85rem" }}>
-              Awaiting bank/UPI response
-            </p>
-          </div>
-
-          {/* Card 4: Failed / Refunded */}
-          <div
-            style={{
-              background: "#ffffff",
-              border: "1px solid #edf2f7",
-              borderRadius: "16px",
-              padding: "1.25rem",
-              boxShadow: "0 2px 10px rgba(0,0,0,0.02)",
-            }}
-          >
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-              <div
-                style={{
-                  width: "38px",
-                  height: "38px",
-                  borderRadius: "50%",
-                  background: "#fef2f2",
-                  color: "#ef4444",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                <XCircle size={18} />
-              </div>
-              <div style={{ textAlign: "right" }}>
-                <p style={{ fontSize: "0.75rem", fontWeight: 600, color: "#64748b" }}>Failed / Refunded</p>
-                <p style={{ fontSize: "1.75rem", fontWeight: 800, color: "#0f172a", lineHeight: 1.1, marginTop: "2px" }}>
-                  {metrics.failedCount + metrics.refundedCount}
-                </p>
-              </div>
-            </div>
-            <p style={{ fontSize: "0.75rem", color: "#94a3b8", marginTop: "0.85rem" }}>
-              {metrics.failedCount} failed • {metrics.refundedCount} refunded
-            </p>
-          </div>
-        </div>
-
         {/* Filter Tabs & Search Bar Card */}
         <div
           style={{
@@ -735,8 +584,8 @@ export default function PaymentsPage() {
             boxShadow: "0 2px 10px rgba(0,0,0,0.02)",
           }}
         >
-          <div style={{ overflowX: "auto" }}>
-            <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left" }}>
+          <div style={{ overflowX: "auto", WebkitOverflowScrolling: "touch" }}>
+            <table style={{ width: "100%", minWidth: "760px", borderCollapse: "collapse", textAlign: "left" }}>
               <thead>
                 <tr
                   style={{
@@ -1094,6 +943,157 @@ export default function PaymentsPage() {
                 &gt;
               </button>
             </div>
+          </div>
+        </div>
+
+        {/* 4 Metric Cards Row (Placed at bottom so table is directly accessible) */}
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 240px), 1fr))", gap: "1.25rem", marginTop: "1rem" }}>
+          {/* Card 1: Processed Revenue */}
+          <div
+            style={{
+              background: "#ffffff",
+              border: "1px solid #edf2f7",
+              borderRadius: "16px",
+              padding: "1.25rem",
+              boxShadow: "0 2px 10px rgba(0,0,0,0.02)",
+            }}
+          >
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+              <div
+                style={{
+                  width: "38px",
+                  height: "38px",
+                  borderRadius: "50%",
+                  background: "#ecfdf5",
+                  color: "#10b981",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <TrendingUp size={18} />
+              </div>
+              <div style={{ textAlign: "right" }}>
+                <p style={{ fontSize: "0.75rem", fontWeight: 600, color: "#64748b" }}>Processed Revenue</p>
+                <p style={{ fontSize: "1.75rem", fontWeight: 800, color: "#10b981", lineHeight: 1.1, marginTop: "2px" }}>
+                  ₹{metrics.totalRevenue.toLocaleString()}
+                </p>
+              </div>
+            </div>
+            <p style={{ fontSize: "0.75rem", color: "#94a3b8", marginTop: "0.85rem" }}>
+              From {metrics.successCount} successful payment{metrics.successCount === 1 ? "" : "s"}
+            </p>
+          </div>
+
+          {/* Card 2: Successful Payments */}
+          <div
+            style={{
+              background: "#ffffff",
+              border: "1px solid #edf2f7",
+              borderRadius: "16px",
+              padding: "1.25rem",
+              boxShadow: "0 2px 10px rgba(0,0,0,0.02)",
+            }}
+          >
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+              <div
+                style={{
+                  width: "38px",
+                  height: "38px",
+                  borderRadius: "50%",
+                  background: "#eff6ff",
+                  color: "#4f46e5",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <ShieldCheck size={18} />
+              </div>
+              <div style={{ textAlign: "right" }}>
+                <p style={{ fontSize: "0.75rem", fontWeight: 600, color: "#64748b" }}>Successful Payments</p>
+                <p style={{ fontSize: "1.75rem", fontWeight: 800, color: "#0f172a", lineHeight: 1.1, marginTop: "2px" }}>
+                  {metrics.successCount}
+                </p>
+              </div>
+            </div>
+            <p style={{ fontSize: "0.75rem", color: "#94a3b8", marginTop: "0.85rem" }}>
+              Verified on gateway
+            </p>
+          </div>
+
+          {/* Card 3: Pending Processing */}
+          <div
+            style={{
+              background: "#ffffff",
+              border: "1px solid #edf2f7",
+              borderRadius: "16px",
+              padding: "1.25rem",
+              boxShadow: "0 2px 10px rgba(0,0,0,0.02)",
+            }}
+          >
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+              <div
+                style={{
+                  width: "38px",
+                  height: "38px",
+                  borderRadius: "50%",
+                  background: "#fffbeb",
+                  color: "#f59e0b",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <Clock size={18} />
+              </div>
+              <div style={{ textAlign: "right" }}>
+                <p style={{ fontSize: "0.75rem", fontWeight: 600, color: "#64748b" }}>Pending Processing</p>
+                <p style={{ fontSize: "1.75rem", fontWeight: 800, color: "#f59e0b", lineHeight: 1.1, marginTop: "2px" }}>
+                  {metrics.pendingCount}
+                </p>
+              </div>
+            </div>
+            <p style={{ fontSize: "0.75rem", color: "#94a3b8", marginTop: "0.85rem" }}>
+              Awaiting bank/UPI response
+            </p>
+          </div>
+
+          {/* Card 4: Failed / Refunded */}
+          <div
+            style={{
+              background: "#ffffff",
+              border: "1px solid #edf2f7",
+              borderRadius: "16px",
+              padding: "1.25rem",
+              boxShadow: "0 2px 10px rgba(0,0,0,0.02)",
+            }}
+          >
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+              <div
+                style={{
+                  width: "38px",
+                  height: "38px",
+                  borderRadius: "50%",
+                  background: "#fef2f2",
+                  color: "#ef4444",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <XCircle size={18} />
+              </div>
+              <div style={{ textAlign: "right" }}>
+                <p style={{ fontSize: "0.75rem", fontWeight: 600, color: "#64748b" }}>Failed / Refunded</p>
+                <p style={{ fontSize: "1.75rem", fontWeight: 800, color: "#0f172a", lineHeight: 1.1, marginTop: "2px" }}>
+                  {metrics.failedCount + metrics.refundedCount}
+                </p>
+              </div>
+            </div>
+            <p style={{ fontSize: "0.75rem", color: "#94a3b8", marginTop: "0.85rem" }}>
+              {metrics.failedCount} failed • {metrics.refundedCount} refunded
+            </p>
           </div>
         </div>
       </div>

@@ -1169,8 +1169,8 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
           </div>
 
           {/* Tasks Table */}
-          <div style={{ overflowX: "auto" }}>
-            <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left" }}>
+          <div style={{ overflowX: "auto", WebkitOverflowScrolling: "touch" }}>
+            <table style={{ width: "100%", minWidth: "750px", borderCollapse: "collapse", textAlign: "left" }}>
               <thead>
                 <tr
                   style={{

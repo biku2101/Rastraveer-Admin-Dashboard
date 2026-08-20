@@ -522,7 +522,7 @@ export default function DashboardPage() {
         </div>
 
         {/* Row 2: Analytics Cards (Goal Distribution Bar Chart & Goal Breakdown) */}
-        <div style={{ display: "grid", gridTemplateColumns: "1.3fr 1fr", gap: "1.25rem" }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 360px), 1fr))", gap: "1.25rem" }}>
           {/* User Goal Distribution (Left) */}
           <div
             style={{
@@ -818,8 +818,8 @@ export default function DashboardPage() {
           </div>
 
           {/* Table */}
-          <div style={{ overflowX: "auto" }}>
-            <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left" }}>
+          <div style={{ overflowX: "auto", WebkitOverflowScrolling: "touch" }}>
+            <table style={{ width: "100%", minWidth: "650px", borderCollapse: "collapse", textAlign: "left" }}>
               <thead>
                 <tr style={{ borderBottom: "1px solid #f1f5f9", fontSize: "0.7rem", fontWeight: 700, color: "#94a3b8", textTransform: "uppercase", letterSpacing: "0.05em" }}>
                   <th style={{ padding: "0.75rem 0.5rem" }}>USER ↕</th>

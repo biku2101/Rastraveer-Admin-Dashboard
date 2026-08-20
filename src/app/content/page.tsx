@@ -810,162 +810,6 @@ export default function ContentPage() {
           })}
         </div>
 
-        {/* 4 Metric Cards Row */}
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: "1.25rem" }}>
-          {/* Card 1: Pending Videos */}
-          <div
-            style={{
-              background: "#ffffff",
-              border: "1px solid #edf2f7",
-              borderRadius: "16px",
-              padding: "1.25rem",
-              boxShadow: "0 2px 10px rgba(0,0,0,0.02)",
-            }}
-          >
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-              <div
-                style={{
-                  width: "38px",
-                  height: "38px",
-                  borderRadius: "10px",
-                  background: "#eff6ff",
-                  color: "#2563eb",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                <Play size={18} />
-              </div>
-              <div style={{ textAlign: "right" }}>
-                <p style={{ fontSize: "0.75rem", fontWeight: 500, color: "#94a3b8" }}>Pending Videos</p>
-                <p style={{ fontSize: "1.65rem", fontWeight: 800, color: "#0f172a", lineHeight: 1.1, marginTop: "2px" }}>
-                  {counts.pending}
-                </p>
-              </div>
-            </div>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: "0.85rem" }}>
-              <span style={{ fontSize: "0.75rem", color: "#94a3b8" }}>Awaiting review</span>
-              <Clock size={15} color="#94a3b8" />
-            </div>
-          </div>
-
-          {/* Card 2: Approved (This Week) */}
-          <div
-            style={{
-              background: "#ffffff",
-              border: "1px solid #edf2f7",
-              borderRadius: "16px",
-              padding: "1.25rem",
-              boxShadow: "0 2px 10px rgba(0,0,0,0.02)",
-            }}
-          >
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-              <div
-                style={{
-                  width: "38px",
-                  height: "38px",
-                  borderRadius: "10px",
-                  background: "#ecfdf5",
-                  color: "#10b981",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                <Check size={18} />
-              </div>
-              <div style={{ textAlign: "right" }}>
-                <p style={{ fontSize: "0.75rem", fontWeight: 500, color: "#94a3b8" }}>Approved (This Week)</p>
-                <p style={{ fontSize: "1.65rem", fontWeight: 800, color: "#0f172a", lineHeight: 1.1, marginTop: "2px" }}>
-                  12
-                </p>
-              </div>
-            </div>
-            <div style={{ display: "flex", alignItems: "center", gap: "4px", marginTop: "0.85rem", fontSize: "0.75rem", fontWeight: 600, color: "#10b981" }}>
-              <CheckCircle2 size={13} />
-              <span>+18%</span>
-              <span style={{ color: "#94a3b8", fontWeight: 400 }}>vs last week</span>
-            </div>
-          </div>
-
-          {/* Card 3: Rejection Rate */}
-          <div
-            style={{
-              background: "#ffffff",
-              border: "1px solid #edf2f7",
-              borderRadius: "16px",
-              padding: "1.25rem",
-              boxShadow: "0 2px 10px rgba(0,0,0,0.02)",
-            }}
-          >
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-              <div
-                style={{
-                  width: "38px",
-                  height: "38px",
-                  borderRadius: "10px",
-                  background: "#fef2f2",
-                  color: "#ef4444",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                <ShieldAlert size={18} />
-              </div>
-              <div style={{ textAlign: "right" }}>
-                <p style={{ fontSize: "0.75rem", fontWeight: 500, color: "#94a3b8" }}>Rejection Rate</p>
-                <p style={{ fontSize: "1.65rem", fontWeight: 800, color: "#0f172a", lineHeight: 1.1, marginTop: "2px" }}>
-                  14%
-                </p>
-              </div>
-            </div>
-            <div style={{ display: "flex", alignItems: "center", gap: "4px", marginTop: "0.85rem", fontSize: "0.75rem", fontWeight: 600, color: "#10b981" }}>
-              <span>↓ 6%</span>
-              <span style={{ color: "#94a3b8", fontWeight: 400 }}>vs last week</span>
-            </div>
-          </div>
-
-          {/* Card 4: Total Reviewed */}
-          <div
-            style={{
-              background: "#ffffff",
-              border: "1px solid #edf2f7",
-              borderRadius: "16px",
-              padding: "1.25rem",
-              boxShadow: "0 2px 10px rgba(0,0,0,0.02)",
-            }}
-          >
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-              <div
-                style={{
-                  width: "38px",
-                  height: "38px",
-                  borderRadius: "10px",
-                  background: "#f3e8ff",
-                  color: "#9333ea",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                <Layers size={18} />
-              </div>
-              <div style={{ textAlign: "right" }}>
-                <p style={{ fontSize: "0.75rem", fontWeight: 500, color: "#94a3b8" }}>Total Reviewed</p>
-                <p style={{ fontSize: "1.65rem", fontWeight: 800, color: "#0f172a", lineHeight: 1.1, marginTop: "2px" }}>
-                  48
-                </p>
-              </div>
-            </div>
-            <div style={{ display: "flex", alignItems: "center", gap: "4px", marginTop: "0.85rem", fontSize: "0.75rem", fontWeight: 600, color: "#10b981" }}>
-              <span>+22%</span>
-              <span style={{ color: "#94a3b8", fontWeight: 400 }}>vs last week</span>
-            </div>
-          </div>
-        </div>
-
         {/* Filter & Search Bar */}
         <div
           style={{
@@ -1087,7 +931,7 @@ export default function ContentPage() {
             </p>
           </div>
         ) : (
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(540px, 1fr))", gap: "1.25rem" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 460px), 1fr))", gap: "1.25rem" }}>
             {filteredVideos.map((video) => {
               const expert = expertsMap.get(video.coachId);
               const coachName = expert ? expert.name : video.coachId === "exp_1" ? "Dr. Arvind Ramesh" : video.coachId || "Verified Coach";
@@ -1104,7 +948,7 @@ export default function ContentPage() {
                     padding: "1.25rem",
                     boxShadow: "0 2px 10px rgba(0,0,0,0.02)",
                     display: "grid",
-                    gridTemplateColumns: "210px 1fr",
+                    gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 200px), 1fr))",
                     gap: "1.25rem",
                   }}
                 >
@@ -1376,6 +1220,162 @@ export default function ContentPage() {
             })}
           </div>
         )}
+
+        {/* 4 Metric Cards (Placed at bottom so content is immediately visible) */}
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 240px), 1fr))", gap: "1.25rem", marginTop: "1rem" }}>
+          {/* Card 1: Pending Videos */}
+          <div
+            style={{
+              background: "#ffffff",
+              border: "1px solid #edf2f7",
+              borderRadius: "16px",
+              padding: "1.25rem",
+              boxShadow: "0 2px 10px rgba(0,0,0,0.02)",
+            }}
+          >
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+              <div
+                style={{
+                  width: "38px",
+                  height: "38px",
+                  borderRadius: "10px",
+                  background: "#eff6ff",
+                  color: "#2563eb",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <Play size={18} />
+              </div>
+              <div style={{ textAlign: "right" }}>
+                <p style={{ fontSize: "0.75rem", fontWeight: 500, color: "#94a3b8" }}>Pending Videos</p>
+                <p style={{ fontSize: "1.65rem", fontWeight: 800, color: "#0f172a", lineHeight: 1.1, marginTop: "2px" }}>
+                  {counts.pending}
+                </p>
+              </div>
+            </div>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: "0.85rem" }}>
+              <span style={{ fontSize: "0.75rem", color: "#94a3b8" }}>Awaiting review</span>
+              <Clock size={15} color="#94a3b8" />
+            </div>
+          </div>
+
+          {/* Card 2: Approved (This Week) */}
+          <div
+            style={{
+              background: "#ffffff",
+              border: "1px solid #edf2f7",
+              borderRadius: "16px",
+              padding: "1.25rem",
+              boxShadow: "0 2px 10px rgba(0,0,0,0.02)",
+            }}
+          >
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+              <div
+                style={{
+                  width: "38px",
+                  height: "38px",
+                  borderRadius: "10px",
+                  background: "#ecfdf5",
+                  color: "#10b981",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <Check size={18} />
+              </div>
+              <div style={{ textAlign: "right" }}>
+                <p style={{ fontSize: "0.75rem", fontWeight: 500, color: "#94a3b8" }}>Approved (This Week)</p>
+                <p style={{ fontSize: "1.65rem", fontWeight: 800, color: "#0f172a", lineHeight: 1.1, marginTop: "2px" }}>
+                  12
+                </p>
+              </div>
+            </div>
+            <div style={{ display: "flex", alignItems: "center", gap: "4px", marginTop: "0.85rem", fontSize: "0.75rem", fontWeight: 600, color: "#10b981" }}>
+              <CheckCircle2 size={13} />
+              <span>+18%</span>
+              <span style={{ color: "#94a3b8", fontWeight: 400 }}>vs last week</span>
+            </div>
+          </div>
+
+          {/* Card 3: Rejection Rate */}
+          <div
+            style={{
+              background: "#ffffff",
+              border: "1px solid #edf2f7",
+              borderRadius: "16px",
+              padding: "1.25rem",
+              boxShadow: "0 2px 10px rgba(0,0,0,0.02)",
+            }}
+          >
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+              <div
+                style={{
+                  width: "38px",
+                  height: "38px",
+                  borderRadius: "10px",
+                  background: "#fef2f2",
+                  color: "#ef4444",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <ShieldAlert size={18} />
+              </div>
+              <div style={{ textAlign: "right" }}>
+                <p style={{ fontSize: "0.75rem", fontWeight: 500, color: "#94a3b8" }}>Rejection Rate</p>
+                <p style={{ fontSize: "1.65rem", fontWeight: 800, color: "#0f172a", lineHeight: 1.1, marginTop: "2px" }}>
+                  14%
+                </p>
+              </div>
+            </div>
+            <div style={{ display: "flex", alignItems: "center", gap: "4px", marginTop: "0.85rem", fontSize: "0.75rem", fontWeight: 600, color: "#10b981" }}>
+              <span>↓ 6%</span>
+              <span style={{ color: "#94a3b8", fontWeight: 400 }}>vs last week</span>
+            </div>
+          </div>
+
+          {/* Card 4: Total Reviewed */}
+          <div
+            style={{
+              background: "#ffffff",
+              border: "1px solid #edf2f7",
+              borderRadius: "16px",
+              padding: "1.25rem",
+              boxShadow: "0 2px 10px rgba(0,0,0,0.02)",
+            }}
+          >
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+              <div
+                style={{
+                  width: "38px",
+                  height: "38px",
+                  borderRadius: "10px",
+                  background: "#f3e8ff",
+                  color: "#9333ea",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <Layers size={18} />
+              </div>
+              <div style={{ textAlign: "right" }}>
+                <p style={{ fontSize: "0.75rem", fontWeight: 500, color: "#94a3b8" }}>Total Reviewed</p>
+                <p style={{ fontSize: "1.65rem", fontWeight: 800, color: "#0f172a", lineHeight: 1.1, marginTop: "2px" }}>
+                  48
+                </p>
+              </div>
+            </div>
+            <div style={{ display: "flex", alignItems: "center", gap: "4px", marginTop: "0.85rem", fontSize: "0.75rem", fontWeight: 600, color: "#10b981" }}>
+              <span>+22%</span>
+              <span style={{ color: "#94a3b8", fontWeight: 400 }}>vs last week</span>
+            </div>
+          </div>
+        </div>
       </div>
     </DashboardLayout>
   );

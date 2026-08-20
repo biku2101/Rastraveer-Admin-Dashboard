@@ -858,157 +858,6 @@ export default function ExpertsPage() {
           </div>
         </div>
 
-        {/* 4 Metric Cards Row */}
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: "1.25rem" }}>
-          {/* Card 1: Total Experts */}
-          <div
-            style={{
-              background: "#ffffff",
-              border: "1px solid #edf2f7",
-              borderRadius: "16px",
-              padding: "1.25rem",
-              boxShadow: "0 2px 10px rgba(0,0,0,0.02)",
-            }}
-          >
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-              <div
-                style={{
-                  width: "38px",
-                  height: "38px",
-                  borderRadius: "50%",
-                  background: "#eff6ff",
-                  color: "#2563eb",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                <Users size={18} />
-              </div>
-              <div style={{ textAlign: "right" }}>
-                <p style={{ fontSize: "0.75rem", fontWeight: 600, color: "#64748b" }}>Total Experts</p>
-                <p style={{ fontSize: "1.75rem", fontWeight: 800, color: "#0f172a", lineHeight: 1.1, marginTop: "2px" }}>
-                  {counts.total}
-                </p>
-              </div>
-            </div>
-            <p style={{ fontSize: "0.75rem", color: "#94a3b8", marginTop: "0.85rem" }}>
-              Certified fitness professionals
-            </p>
-          </div>
-
-          {/* Card 2: Verified Coaches */}
-          <div
-            style={{
-              background: "#ffffff",
-              border: "1px solid #edf2f7",
-              borderRadius: "16px",
-              padding: "1.25rem",
-              boxShadow: "0 2px 10px rgba(0,0,0,0.02)",
-            }}
-          >
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-              <div
-                style={{
-                  width: "38px",
-                  height: "38px",
-                  borderRadius: "50%",
-                  background: "#ecfdf5",
-                  color: "#10b981",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                <CheckCircle2 size={18} />
-              </div>
-              <div style={{ textAlign: "right" }}>
-                <p style={{ fontSize: "0.75rem", fontWeight: 600, color: "#64748b" }}>Verified Coaches</p>
-                <p style={{ fontSize: "1.75rem", fontWeight: 800, color: "#10b981", lineHeight: 1.1, marginTop: "2px" }}>
-                  {counts.verified}
-                </p>
-              </div>
-            </div>
-            <p style={{ fontSize: "0.75rem", color: "#94a3b8", marginTop: "0.85rem" }}>
-              Active and approved on platform
-            </p>
-          </div>
-
-          {/* Card 3: Active Client Caseload */}
-          <div
-            style={{
-              background: "#ffffff",
-              border: "1px solid #edf2f7",
-              borderRadius: "16px",
-              padding: "1.25rem",
-              boxShadow: "0 2px 10px rgba(0,0,0,0.02)",
-            }}
-          >
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-              <div
-                style={{
-                  width: "38px",
-                  height: "38px",
-                  borderRadius: "50%",
-                  background: "#fff7ed",
-                  color: "#ea580c",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                <UserCheck size={18} />
-              </div>
-              <div style={{ textAlign: "right" }}>
-                <p style={{ fontSize: "0.75rem", fontWeight: 600, color: "#64748b" }}>Active Caseload</p>
-                <p style={{ fontSize: "1.75rem", fontWeight: 800, color: "#ea580c", lineHeight: 1.1, marginTop: "2px" }}>
-                  {counts.totalClients}
-                </p>
-              </div>
-            </div>
-            <p style={{ fontSize: "0.75rem", color: "#94a3b8", marginTop: "0.85rem" }}>
-              Assigned user trainees
-            </p>
-          </div>
-
-          {/* Card 4: Average Rating */}
-          <div
-            style={{
-              background: "#ffffff",
-              border: "1px solid #edf2f7",
-              borderRadius: "16px",
-              padding: "1.25rem",
-              boxShadow: "0 2px 10px rgba(0,0,0,0.02)",
-            }}
-          >
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-              <div
-                style={{
-                  width: "38px",
-                  height: "38px",
-                  borderRadius: "50%",
-                  background: "#f3e8ff",
-                  color: "#9333ea",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                <Star size={18} />
-              </div>
-              <div style={{ textAlign: "right" }}>
-                <p style={{ fontSize: "0.75rem", fontWeight: 600, color: "#64748b" }}>Average Rating</p>
-                <p style={{ fontSize: "1.75rem", fontWeight: 800, color: "#0f172a", lineHeight: 1.1, marginTop: "2px" }}>
-                  {counts.avgRating} <span style={{ fontSize: "1.1rem", color: "#f59e0b" }}>⭐</span>
-                </p>
-              </div>
-            </div>
-            <p style={{ fontSize: "0.75rem", color: "#94a3b8", marginTop: "0.85rem" }}>
-              From trainee feedback & reviews
-            </p>
-          </div>
-        </div>
-
         {/* Filter Tabs & Search Bar Card */}
         <div
           style={{
@@ -1159,7 +1008,7 @@ export default function ExpertsPage() {
           }}
         >
           <div style={{ overflowX: "auto" }}>
-            <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left" }}>
+            <table style={{ width: "100%", minWidth: "900px", borderCollapse: "collapse", textAlign: "left" }}>
               <thead>
                 <tr
                   style={{
@@ -1447,6 +1296,157 @@ export default function ExpertsPage() {
                 )}
               </tbody>
             </table>
+          </div>
+        </div>
+
+        {/* 4 Metric Cards Row (Placed at bottom so table is directly visible) */}
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 240px), 1fr))", gap: "1.25rem", marginTop: "1rem" }}>
+          {/* Card 1: Total Experts */}
+          <div
+            style={{
+              background: "#ffffff",
+              border: "1px solid #edf2f7",
+              borderRadius: "16px",
+              padding: "1.25rem",
+              boxShadow: "0 2px 10px rgba(0,0,0,0.02)",
+            }}
+          >
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+              <div
+                style={{
+                  width: "38px",
+                  height: "38px",
+                  borderRadius: "50%",
+                  background: "#eff6ff",
+                  color: "#2563eb",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <Users size={18} />
+              </div>
+              <div style={{ textAlign: "right" }}>
+                <p style={{ fontSize: "0.75rem", fontWeight: 600, color: "#64748b" }}>Total Experts</p>
+                <p style={{ fontSize: "1.75rem", fontWeight: 800, color: "#0f172a", lineHeight: 1.1, marginTop: "2px" }}>
+                  {counts.total}
+                </p>
+              </div>
+            </div>
+            <p style={{ fontSize: "0.75rem", color: "#94a3b8", marginTop: "0.85rem" }}>
+              Certified fitness professionals
+            </p>
+          </div>
+
+          {/* Card 2: Verified Coaches */}
+          <div
+            style={{
+              background: "#ffffff",
+              border: "1px solid #edf2f7",
+              borderRadius: "16px",
+              padding: "1.25rem",
+              boxShadow: "0 2px 10px rgba(0,0,0,0.02)",
+            }}
+          >
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+              <div
+                style={{
+                  width: "38px",
+                  height: "38px",
+                  borderRadius: "50%",
+                  background: "#ecfdf5",
+                  color: "#10b981",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <CheckCircle2 size={18} />
+              </div>
+              <div style={{ textAlign: "right" }}>
+                <p style={{ fontSize: "0.75rem", fontWeight: 600, color: "#64748b" }}>Verified Coaches</p>
+                <p style={{ fontSize: "1.75rem", fontWeight: 800, color: "#10b981", lineHeight: 1.1, marginTop: "2px" }}>
+                  {counts.verified}
+                </p>
+              </div>
+            </div>
+            <p style={{ fontSize: "0.75rem", color: "#94a3b8", marginTop: "0.85rem" }}>
+              Active and approved on platform
+            </p>
+          </div>
+
+          {/* Card 3: Active Client Caseload */}
+          <div
+            style={{
+              background: "#ffffff",
+              border: "1px solid #edf2f7",
+              borderRadius: "16px",
+              padding: "1.25rem",
+              boxShadow: "0 2px 10px rgba(0,0,0,0.02)",
+            }}
+          >
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+              <div
+                style={{
+                  width: "38px",
+                  height: "38px",
+                  borderRadius: "50%",
+                  background: "#fff7ed",
+                  color: "#ea580c",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <UserCheck size={18} />
+              </div>
+              <div style={{ textAlign: "right" }}>
+                <p style={{ fontSize: "0.75rem", fontWeight: 600, color: "#64748b" }}>Active Caseload</p>
+                <p style={{ fontSize: "1.75rem", fontWeight: 800, color: "#ea580c", lineHeight: 1.1, marginTop: "2px" }}>
+                  {counts.totalClients}
+                </p>
+              </div>
+            </div>
+            <p style={{ fontSize: "0.75rem", color: "#94a3b8", marginTop: "0.85rem" }}>
+              Assigned user trainees
+            </p>
+          </div>
+
+          {/* Card 4: Average Rating */}
+          <div
+            style={{
+              background: "#ffffff",
+              border: "1px solid #edf2f7",
+              borderRadius: "16px",
+              padding: "1.25rem",
+              boxShadow: "0 2px 10px rgba(0,0,0,0.02)",
+            }}
+          >
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+              <div
+                style={{
+                  width: "38px",
+                  height: "38px",
+                  borderRadius: "50%",
+                  background: "#f3e8ff",
+                  color: "#9333ea",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <Star size={18} />
+              </div>
+              <div style={{ textAlign: "right" }}>
+                <p style={{ fontSize: "0.75rem", fontWeight: 600, color: "#64748b" }}>Average Rating</p>
+                <p style={{ fontSize: "1.75rem", fontWeight: 800, color: "#0f172a", lineHeight: 1.1, marginTop: "2px" }}>
+                  {counts.avgRating} <span style={{ fontSize: "1.1rem", color: "#f59e0b" }}>⭐</span>
+                </p>
+              </div>
+            </div>
+            <p style={{ fontSize: "0.75rem", color: "#94a3b8", marginTop: "0.85rem" }}>
+              From trainee feedback & reviews
+            </p>
           </div>
         </div>
       </div>
