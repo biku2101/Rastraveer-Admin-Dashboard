@@ -1,29 +1,42 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { Eye, EyeOff, Zap, Shield, Lock, Mail } from "lucide-react";
-import { login } from "@/lib/auth";
+import { Eye, EyeOff, Zap, Lock, Mail } from "lucide-react";
+import { useAuth } from "@/context/AuthContext";
 
 export default function LoginPage() {
   const router = useRouter();
-  const [email, setEmail] = useState("admin@rashtraveer.in");
-  const [password, setPassword] = useState("admin123");
+  const { user, isAdmin, loading: authLoading, login } = useAuth();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [showPass, setShowPass] = useState(false);
   const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (!authLoading && user && isAdmin) {
+      router.replace("/dashboard");
+    }
+  }, [user, isAdmin, authLoading, router]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
     setError("");
-    await new Promise((r) => setTimeout(r, 800));
-    const ok = login(email, password);
-    if (ok) {
-      router.push("/dashboard");
-    } else {
-      setError("Invalid credentials. Use admin@rashtraveer.in / admin123");
-      setLoading(false);
+    setSubmitting(true);
+
+    try {
+      const result = await login(email.trim(), password);
+      if (result.success) {
+        router.push("/dashboard");
+      } else {
+        setError(result.error || "Authentication failed. Please verify your credentials.");
+      }
+    } catch (err: unknown) {
+      console.error("Submit error:", err);
+      setError("An unexpected error occurred. Please try again.");
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -110,7 +123,7 @@ export default function LoginPage() {
                   marginBottom: "0.4rem",
                 }}
               >
-                Email Address
+                Admin Email Address
               </label>
               <div style={{ position: "relative" }}>
                 <Mail
@@ -127,6 +140,7 @@ export default function LoginPage() {
                   required
                   className="input-field"
                   style={{ paddingLeft: "2.75rem" }}
+                  autoComplete="email"
                 />
               </div>
             </div>
@@ -158,6 +172,7 @@ export default function LoginPage() {
                   required
                   className="input-field"
                   style={{ paddingLeft: "2.75rem", paddingRight: "2.75rem" }}
+                  autoComplete="current-password"
                 />
                 <button
                   type="button"
@@ -174,6 +189,7 @@ export default function LoginPage() {
                     padding: 0,
                     display: "flex",
                   }}
+                  aria-label={showPass ? "Hide password" : "Show password"}
                 >
                   {showPass ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
@@ -189,6 +205,7 @@ export default function LoginPage() {
                   border: "1px solid rgba(239,68,68,0.2)",
                   borderRadius: "8px",
                   padding: "0.5rem 0.75rem",
+                  lineHeight: 1.4,
                 }}
               >
                 {error}
@@ -198,7 +215,7 @@ export default function LoginPage() {
             <button
               type="submit"
               id="login-submit"
-              disabled={loading}
+              disabled={submitting || authLoading}
               className="btn-primary"
               style={{
                 width: "100%",
@@ -206,10 +223,10 @@ export default function LoginPage() {
                 padding: "0.8rem",
                 marginTop: "1rem",
                 fontSize: "0.95rem",
-                opacity: loading ? 0.7 : 1,
+                opacity: submitting ? 0.7 : 1,
               }}
             >
-              {loading ? (
+              {submitting ? (
                 <>
                   <span
                     style={{
@@ -220,6 +237,7 @@ export default function LoginPage() {
                       borderRadius: "50%",
                       animation: "spin 0.6s linear infinite",
                       display: "inline-block",
+                      marginRight: "0.5rem",
                     }}
                   />
                   Authenticating...
@@ -240,3 +258,4 @@ export default function LoginPage() {
     </div>
   );
 }
+
